@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>物品详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;cursor:pointer;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;}
+
+.page-body{flex:1;overflow-y:auto;padding:0 0 86px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.hero{height:210px;background:#f5f6f7;display:flex;align-items:center;justify-content:center;font-size:86px;position:relative;}
+#heroIcon{width:78px;height:78px;display:flex;align-items:center;justify-content:center;color:#07C160;}
+#heroIcon svg{width:100%;height:100%;}
+.hero .hstatus{position:absolute;left:14px;top:14px;font-size:12px;padding:4px 10px;border-radius:12px;font-weight:600;}
+.hstatus.lost{background:#fff1f0;color:#ff4d4f;}
+.hstatus.found{background:#07C160;color:#fff;}
+.hstatus.done{background:rgba(0,0,0,.45);color:#fff;}
+
+.card{background:#fff;border-radius:8px;padding:14px;margin:10px 12px 0;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.title{font-size:18px;font-weight:700;color:#333;line-height:1.4;flex:1;}
+.price-tag{flex-shrink:0;font-size:11px;color:#07C160;background:#e8f8ef;padding:4px 8px;border-radius:8px;}
+
+.meta-list{margin-top:12px;border-top:1px solid #f5f5f5;padding-top:4px;}
+.meta-row{display:flex;padding:9px 0;font-size:13px;align-items:flex-start;border-bottom:1px solid #fafafa;}
+.meta-row:last-child{border-bottom:none;}
+.meta-row .k{width:70px;color:#999;flex-shrink:0;}
+.meta-row .v{flex:1;color:#333;word-break:break-all;}
+
+.section-title{font-size:14px;font-weight:600;color:#333;margin-bottom:8px;}
+.desc{font-size:13px;color:#555;line-height:1.75;white-space:pre-wrap;word-break:break-word;}
+
+.pub-row{display:flex;align-items:center;gap:10px;}
+.avatar{width:42px;height:42px;border-radius:50%;background:#e8f8ef;color:#07C160;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0;}
+.pub-info{flex:1;min-width:0;}
+.pub-name{font-size:14px;color:#333;font-weight:600;display:flex;align-items:center;gap:6px;}
+.pub-credit{font-size:10px;color:#07C160;background:#e8f8ef;border-radius:8px;padding:1px 6px;font-weight:400;}
+.pub-sub{font-size:11px;color:#999;margin-top:3px;}
+
+.safety{display:flex;gap:6px;font-size:11px;color:#b8860b;background:#fffbe6;border-radius:8px;padding:10px 12px;line-height:1.6;margin:10px 12px 0;}
+
+.bottom-bar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #f0f0f0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0));display:flex;align-items:center;gap:10px;z-index:30;}
+.icon-btn{width:52px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:#666;font-size:10px;font-family:inherit;padding:0;}
+.icon-btn .ic{font-size:20px;line-height:1;}
+.icon-btn.active{color:#07C160;}
+.btn{height:44px;border:none;border-radius:4px;font-size:15px;cursor:pointer;font-family:inherit;flex:1;}
+.btn-primary{background:#07C160;color:#fff;}
+.btn-ghost{background:#f5f5f5;color:#333;}
+
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;}
+.mask.show{opacity:1;pointer-events:auto;}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .28s ease;z-index:110;display:flex;flex-direction:column;max-height:80%;}
+.sheet.show{transform:translateY(0);}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:1px solid #f0f0f0;flex-shrink:0;}
+.sheet-head h3{font-size:16px;color:#333;font-weight:600;}
+.sheet-close{border:none;background:none;font-size:22px;color:#999;cursor:pointer;line-height:1;padding:0 4px;font-family:inherit;}
+.sheet-body{padding:14px 16px;overflow-y:auto;}
+.sheet-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0));border-top:1px solid #f0f0f0;flex-shrink:0;display:flex;gap:10px;}
+
+.form-label{font-size:13px;color:#333;margin-bottom:6px;}
+.form-input,textarea.form-input{width:100%;border:1px solid #e5e5e5;border-radius:4px;padding:0 12px;font-size:14px;color:#333;background:#fff;outline:none;font-family:inherit;height:40px;}
+textarea.form-input{height:88px;padding:10px 12px;resize:none;line-height:1.6;}
+.form-input.error,textarea.form-input.error{border-color:#ff4d4f;}
+.error-tip{color:#ff4d4f;font-size:12px;margin-top:4px;display:none;}
+.error-tip.show{display:block;}
+
+.code-box{text-align:center;padding:8px 0 4px;}
+.code-box .code-label{font-size:12px;color:#999;margin-bottom:8px;}
+.code-box .code{font-size:30px;font-weight:700;color:#07C160;letter-spacing:5px;margin-bottom:8px;font-family:Menlo,Consolas,monospace;}
+.code-box .code-tip{font-size:12px;color:#666;line-height:1.7;}
+.qr{width:118px;height:118px;margin:12px auto 6px;border-radius:8px;background:
+  repeating-linear-gradient(0deg,#333 0 6px,#fff 6px 12px),
+  repeating-linear-gradient(90deg,#333 0 6px,#fff 6px 12px);
+  background-blend-mode:multiply;opacity:.85;}
+
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:70%;text-align:center;line-height:1.6;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" data-back-hard="1" href="home.html?tab=lostfound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">物品详情</div>
+  </div>
+
+  <div class="page-body">
+    <div class="hero" id="hero">
+      <span id="heroIcon"></span>
+      <span class="hstatus lost" id="heroStatus">寻物</span>
+    </div>
+
+    <div class="card">
+      <div class="title-row">
+        <div class="title" id="itemName">AirPods Pro 白色耳机</div>
+        <span class="price-tag" id="itemCat">电子数码</span>
+      </div>
+      <div class="meta-list">
+        <div class="meta-row"><div class="k">地点</div><div class="v" id="itemPlace">图书馆三楼自习区</div></div>
+        <div class="meta-row"><div class="k">时间</div><div class="v" id="itemTime">11月18日 14:30</div></div>
+        <div class="meta-row"><div class="k">当前状态</div><div class="v" id="itemStatus">待匹配</div></div>
+        <div class="meta-row" id="keepRow" style="display:none;"><div class="k">保管方式</div><div class="v" id="itemKeep">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">特征描述</div>
+      <div class="desc" id="itemDesc">白色 AirPods Pro，充电盒背面贴了一个小熊贴纸，左耳有轻微划痕。</div>
+    </div>
+
+    <div class="card">
+      <div class="pub-row">
+        <div class="avatar" id="pubAvatar">陈</div>
+        <div class="pub-info">
+          <div class="pub-name"><span id="pubName">陈同学</span><span class="pub-credit" id="pubCredit">信用 98</span></div>
+          <div class="pub-sub" id="pubSub">发布于 2小时前</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="safety"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M12 3l9 17H3L12 3z"/><path d="M12 9v5M12 17h.01"/></svg></span><span>别提前转账。认领贵重物品时，最好在保卫处或服务台当面核对。</span></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="icon-btn" type="button" id="favBtn" onclick="toggleFav(this)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6z"/></svg></span><span>收藏</span></button>
+    <button class="icon-btn" type="button" onclick="contactPub()"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.7-4.6a8.4 8.4 0 0 1-1.2-4.4 8.4 8.4 0 0 1 8.5-8.4h.5a8.4 8.4 0 0 1 8.5 8z"/></svg></span><span>私信</span></button>
+    <button class="btn btn-primary" type="button" id="claimBtn" onclick="openClaim()">我要认领</button>
+  </div>
+
+  <div class="mask" id="mask" onclick="closeAll()"></div>
+
+  <div class="sheet" id="claimSheet">
+    <div class="sheet-head"><h3>认领申请</h3><button class="sheet-close" type="button" onclick="closeAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="form-label">请描述物品的独有特征<span style="color:#ff4d4f;">*</span></div>
+      <textarea class="form-input" id="claimDesc" placeholder="如：充电盒背面有小熊贴纸、左耳有划痕、配对名称为 XXX"></textarea>
+      <div class="error-tip" id="errClaim">请填写至少 5 个字的特征描述</div>
+      <div class="form-label" style="margin-top:14px;">联系方式</div>
+      <input class="form-input" id="claimPhone" type="tel" maxlength="11" placeholder="请输入手机号"/>
+      <div class="error-tip" id="errClaimPhone">请输入正确的 11 位手机号</div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" type="button" onclick="closeAll()">取消</button>
+      <button class="btn btn-primary" type="button" onclick="submitClaim()">提交申请</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="codeSheet">
+    <div class="sheet-head"><h3>认领凭证</h3><button class="sheet-close" type="button" onclick="closeAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="code-box">
+        <div class="code-label">请凭此凭证与发布者当面核验</div>
+        <div class="code" id="claimCode">8 2 4 1</div>
+        <div class="qr"></div>
+        <div class="code-tip">有效期 24 小时，请勿泄露给他人<br/>认领成功后请当面核对物品并确认完成</div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-primary" type="button" onclick="closeAll()">我知道了</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="assets/icons.js"></script>
+<script>
+var SAMPLES=[
+  {id:'a1',type:'lost',name:'AirPods Pro 白色耳机',cat:'电子数码',icon:'headphone',place:'图书馆三楼自习区',time:'11月18日 14:30',desc:'白色 AirPods Pro，充电盒背面贴了一个小熊贴纸，左耳有轻微划痕。',user:'陈同学',phone:'138****2201',credit:98,ago:'2小时前',status:'待匹配'},
+  {id:'a2',type:'found',name:'校园卡（李某某）',cat:'证件',icon:'card',place:'第二食堂一楼',time:'11月19日 12:10',desc:'在二食堂一楼靠窗座位捡到一张校园卡，姓名李某某，已交至二食堂服务台。',user:'王同学',phone:'139****7788',credit:100,ago:'1小时前',status:'待认领',keep:'第二食堂服务台'},
+  {id:'a3',type:'lost',name:'黑色长柄雨伞',cat:'生活用品',icon:'umbrella',place:'教A楼 301 教室',time:'11月18日 17:45',desc:'黑色长柄伞，伞柄上缠了一圈红色胶带。',user:'刘同学',phone:'137****3312',credit:95,ago:'昨天',status:'待匹配'},
+  {id:'a4',type:'found',name:'蓝色保温杯',cat:'生活用品',icon:'bottle',place:'体育馆篮球场边',time:'11月19日 19:20',desc:'蓝色膳魔师保温杯，杯身贴有卡通贴纸。',user:'赵同学',phone:'135****9087',credit:96,ago:'4小时前',status:'待认领',keep:'体育馆器材室'},
+  {id:'a5',type:'lost',name:'《数据结构》教材',cat:'书本文具',icon:'book',place:'计算机楼 B302',time:'11月17日 15:00',desc:'严蔚敏版《数据结构》，扉页写着学号 2023xxxx。',user:'孙同学',phone:'136****4455',credit:92,ago:'2天前',status:'已找回'},
+  {id:'a6',type:'found',name:'黑色短款钱包',cat:'贵重物品',icon:'wallet',place:'北苑菜鸟驿站门口',time:'11月19日 09:15',desc:'黑色短款钱包，内有少量现金与校园卡，请失主描述细节后认领。',user:'周同学',phone:'133****6677',credit:99,ago:'6小时前',status:'待认领',keep:'北苑警务室'},
+  {id:'a7',type:'lost',name:'银色细框眼镜',cat:'生活用品',icon:'glasses',place:'实验楼 C401',time:'11月16日 16:30',desc:'银色细框眼镜，配深蓝色镜盒。',user:'吴同学',phone:'130****1122',credit:94,ago:'3天前',status:'待匹配'},
+  {id:'a8',type:'found',name:'银色金属 U 盘 32G',cat:'电子数码',icon:'usb',place:'图书馆二楼打印区',time:'11月15日 11:00',desc:'银色金属 U 盘，32G，插在打印机上忘记拔走。',user:'郑同学',phone:'131****8899',credit:97,ago:'4天前',status:'待认领',keep:'图书馆二楼服务台'},
+  {id:'a9',type:'lost',name:'iPhone 14 Pro 黑色',cat:'电子数码',icon:'phone',place:'主教学楼四楼走廊',time:'11月19日 20:05',desc:'黑色 iPhone 14 Pro，深空黑，屏幕有锁屏，手机壳为透明款。',user:'郑同学',phone:'131****8899',credit:97,ago:'30分钟前',status:'待匹配'},
+  {id:'a10',type:'found',name:'学生证（王某某）',cat:'证件',icon:'idcard',place:'北门门卫处',time:'11月19日 18:40',desc:'学生证一张，姓名王某某，已交北门门卫处，请本人凭学号认领。',user:'门卫处',phone:'000****0000',credit:100,ago:'3小时前',status:'待认领',keep:'北门门卫处'}
+];
+
+function getParam(k){
+  var m=window.location.search.match(new RegExp('[?&]'+k+'=([^&]*)'));
+  return m?decodeURIComponent(m[1]):'';
+}
+function findItem(id){
+  var extra=[];
+  try{extra=JSON.parse(localStorage.getItem('lf_items')||'[]');}catch(e){extra=[];}
+  var all=extra.concat(SAMPLES);
+  for(var i=0;i<all.length;i++) if(String(all[i].id)===String(id)) return all[i];
+  var alt=String(id||'').replace(/^lf/,'a');
+  for(var j=0;j<all.length;j++) if(String(all[j].id)===alt) return all[j];
+  return SAMPLES[0];
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+var item=findItem(getParam('id')||'a1');
+var isFound=item.type==='found';
+var isDone=item.status==='已找回';
+
+function render(){
+  document.title=item.name;
+  document.getElementById('heroIcon').innerHTML=(window.PROTO_ICONS&&PROTO_ICONS[item.icon])||PROTO_ICONS.empty;
+  var hs=document.getElementById('heroStatus');
+  if(isDone){hs.className='hstatus done';hs.textContent='已找回';}
+  else if(isFound){hs.className='hstatus found';hs.textContent='招领';}
+  else{hs.className='hstatus lost';hs.textContent='寻物';}
+
+  document.getElementById('itemName').textContent=item.name;
+  document.getElementById('itemCat').textContent=item.cat;
+  document.getElementById('itemPlace').textContent=item.place;
+  document.getElementById('itemTime').textContent=item.time;
+  document.getElementById('itemStatus').textContent=item.status||'—';
+  document.getElementById('itemDesc').textContent=item.desc||'—';
+
+  if(item.keep){
+    document.getElementById('keepRow').style.display='flex';
+    document.getElementById('itemKeep').textContent=item.keep;
+  }
+
+  document.getElementById('pubAvatar').textContent=(item.user||'匿').charAt(0);
+  document.getElementById('pubName').textContent=item.user||'匿名用户';
+  document.getElementById('pubCredit').textContent='信用 '+(item.credit||100);
+  document.getElementById('pubSub').textContent='发布于 '+(item.ago||'刚刚');
+
+  var claimBtn=document.getElementById('claimBtn');
+  if(isDone){
+    claimBtn.textContent='已找回';
+    claimBtn.disabled=true;
+    claimBtn.style.opacity='.5';
+    claimBtn.style.cursor='default';
+  }else if(isFound){
+    claimBtn.textContent='我要认领';
+  }else{
+    claimBtn.textContent=isFound?'我要认领':'我捡到了';
+  }
+}
+
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove('show');},1600);
+}
+function toggleFav(el){
+  el.classList.toggle('active');
+  var on=el.classList.contains('active');
+  el.querySelector('.ic').innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6z"/></svg>';
+  toast(on?'已加入收藏':'已取消收藏');
+}
+function contactPub(){
+  if(isDone){toast('该物品已找回，暂不可私信');return;}
+  toast('已向『'+(item.user||'发布者')+'』发起会话');
+}
+function closeAll(){
+  ['claimSheet','codeSheet'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+  document.getElementById('mask').classList.remove('show');
+}
+function showSheet(id){
+  document.getElementById('mask').classList.add('show');
+  document.getElementById(id).classList.add('show');
+}
+function openClaim(){
+  if(isDone){toast('该物品已找回');return;}
+  document.getElementById('errClaim').classList.remove('show');
+  document.getElementById('errClaimPhone').classList.remove('show');
+  document.getElementById('claimDesc').classList.remove('error');
+  document.getElementById('claimPhone').classList.remove('error');
+  showSheet('claimSheet');
+}
+function submitClaim(){
+  var desc=document.getElementById('claimDesc').value.trim();
+  var phone=document.getElementById('claimPhone').value.trim();
+  var ok=true;
+  if(desc.length<5){
+    document.getElementById('errClaim').classList.add('show');
+    document.getElementById('claimDesc').classList.add('error');
+    ok=false;
+  }else{
+    document.getElementById('errClaim').classList.remove('show');
+    document.getElementById('claimDesc').classList.remove('error');
+  }
+  if(!/^1\d{10}$/.test(phone)){
+    document.getElementById('errClaimPhone').classList.add('show');
+    document.getElementById('claimPhone').classList.add('error');
+    ok=false;
+  }else{
+    document.getElementById('errClaimPhone').classList.remove('show');
+    document.getElementById('claimPhone').classList.remove('error');
+  }
+  if(!ok) return;
+
+  var code='';
+  for(var i=0;i<4;i++) code+=Math.floor(Math.random()*10);
+  document.getElementById('claimCode').textContent=code.split('').join(' ');
+  document.getElementById('claimSheet').classList.remove('show');
+  document.getElementById('codeSheet').classList.add('show');
+}
+
+function fitPhone(){
+  var phone=document.querySelector('.phone');
+  if(!phone) return;
+  var pad=8;
+  var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+  if(!(s>0)||!isFinite(s)) s=1;
+  phone.style.zoom=String(s);
+}
+render();
+fitPhone();
+window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

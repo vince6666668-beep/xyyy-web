@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>我的组团</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;margin:0;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.tabs{display:flex;background:#fff;border-bottom:0.5px solid #ededed;}
+.tab{flex:1;text-align:center;padding:12px 0;font-size:14px;color:#666;cursor:pointer;position:relative;}
+.tab.active{color:#07C160;font-weight:600;}
+.tab.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:28px;height:2px;background:#07C160;border-radius:1px;}
+.page-body{flex:1;overflow-y:auto;padding:12px 15px;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+.card{display:block;background:#fff;border-radius:8px;padding:14px;margin-bottom:10px;text-decoration:none;color:inherit;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.title{font-size:16px;font-weight:600;color:#333;margin-bottom:6px;}
+.meta{font-size:13px;color:#666;line-height:1.6;}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;margin-top:8px;}
+.tag.on{color:#07C160;background:rgba(7,193,96,0.1);}
+.tag.full{color:#999;background:#f2f2f2;}
+.tag.end{color:#fa5151;background:rgba(250,81,81,0.08);}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="team-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">我的组团</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-t="created" onclick="setTab(this)">我发起</div>
+    <div class="tab" data-t="joined" onclick="setTab(this)">我参加</div>
+  </div>
+  <div class="page-body" id="list"></div>
+</div>
+<script>
+var created=[
+  {id:'TM1',title:'挑战杯校赛 · 找产品/设计队友',meta:'2026-12-21 14:00 · 图书馆研讨室 A3',status:'recruiting',label:'招募中'}
+];
+var joined=[
+  {id:'TM2',title:'周五晚三人制篮球约战',meta:'2026-12-20 19:30 · 北区篮球场 2 号',status:'recruiting',label:'招募中'},
+  {id:'TM7',title:'院辩论队友谊赛组队',meta:'2026-11-10 19:00 · 大学生活动中心',status:'ended',label:'已结束'}
+];
+var cur='created';
+var q=new URLSearchParams(location.search||'');
+(function(){
+  var from=q.get('from')||'list';
+  var back=document.getElementById('navBack');
+  if(from==='detail') back.href='team-detail.html?from=list&id='+(q.get('id')||'TM1');
+  else if(from==='home') back.href='home.html?tab=team';
+  else back.href='team-list.html';
+})();
+function setTab(el){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  cur=el.getAttribute('data-t');
+  render();
+}
+function render(){
+  var arr=cur==='created'?created:joined;
+  var html='';
+  arr.forEach(function(t){
+    var cls=t.status==='ended'?'end':(t.status==='full'?'full':'on');
+    html+='<a class="card" href="team-detail.html?from=list&id='+t.id+'"><div class="title">'+t.title+'</div><div class="meta">'+t.meta+'</div><span class="tag '+cls+'">'+t.label+'</span></a>';
+  });
+  if(!arr.length) html='<div class="empty">暂无记录</div>';
+  document.getElementById('list').innerHTML=html;
+}
+render();
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var s=Math.min(1,(window.innerHeight-8)/932,(window.innerWidth-8)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

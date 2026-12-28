@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>我的报名</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.tabs{display:flex;background:#fff;border-bottom:.5px solid #f0f0f0;flex-shrink:0;}
+.tab{flex:1;text-align:center;padding:12px 0 10px;font-size:13px;color:#666;position:relative;cursor:pointer;}
+.tab.active{color:#07C160;font-weight:600;}
+.tab.active::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:2px;background:#07C160;}
+.page-body{flex:1;overflow-y:auto;padding:12px;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:10px;}
+.top{display:flex;align-items:flex-start;gap:8px;}
+.title{flex:1;font-size:15px;color:#333;font-weight:600;line-height:1.45;}
+.badge{flex-shrink:0;font-size:11px;padding:2px 8px;border-radius:10px;background:#fff8ec;color:#ff9800;}
+.badge.ok{background:#f0fdf4;color:#07C160;}
+.badge.no{background:#f5f5f5;color:#999;}
+.meta{font-size:12px;color:#999;line-height:1.9;margin-top:7px;}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:9px;border-top:.5px solid #f0f0f0;}
+.link{font-size:12px;color:#07C160;text-decoration:none;}
+.withdraw{border:0;background:transparent;color:#bbb;font-size:12px;font-family:inherit;cursor:pointer;}
+.empty{text-align:center;padding:70px 20px;color:#999;font-size:13px;line-height:1.9;}
+.empty a{color:#07C160;text-decoration:none;}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.18s;z-index:50;max-width:72%;text-align:center;line-height:1.5;}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar"><a class="nav-back" href="workstudy-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">我的报名</div></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="page-body" id="body"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1600);}
+var TABS=['全部','待审核','已录用','未通过'];
+var cur='全部';
+var DEMO=[
+  {id:'W1',name:'图书馆图书整理助理',time:'2026-12-10 09:12',slots:['工作日下午'],status:'已录用'},
+  {id:'W5',name:'奶茶店周末店员',time:'2026-12-08 20:41',slots:['周末全天'],status:'待审核'},
+  {id:'W2',name:'实验楼机房值守',time:'2026-12-02 16:05',slots:['工作日晚上'],status:'未通过'}
+];
+function load(){
+  var arr=JSON.parse(localStorage.getItem('workstudy_apps')||'null');
+  if(!arr||!arr.length) return DEMO.slice();
+  return arr;
+}
+var APPS=load();
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TABS.map(function(t){
+    return '<div class="tab'+(t===cur?' active':'')+'" onclick="setTab(\''+t+'\')">'+t+'</div>';
+  }).join('');
+}
+function setTab(t){cur=t;renderTabs();render();}
+function render(){
+  var list=APPS.filter(function(a){return cur==='全部'||a.status===cur;});
+  var box=document.getElementById('body');
+  if(!list.length){
+    box.innerHTML='<div class="empty">暂无'+(cur==='全部'?'':cur)+'报名记录<br/><a href="workstudy-list.html">去看看在招岗位<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px"><path d="M9 5l7 7-7 7"/></svg></a></div>';
+    return;
+  }
+  box.innerHTML=list.map(function(a,i){
+    var cls=a.status==='已录用'?'ok':(a.status==='未通过'?'no':'');
+    return '<div class="card">'+
+      '<div class="top"><div class="title">'+a.name+'</div><span class="badge '+cls+'">'+a.status+'</span></div>'+
+      '<div class="meta">报名时间：'+a.time+'<br/>可工作时间：'+(a.slots||[]).join(' / ')+'</div>'+
+      '<div class="bottom"><a class="link" href="workstudy-detail.html?id='+a.id+'">查看岗位<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px"><path d="M9 5l7 7-7 7"/></svg></a>'+
+        (a.status==='待审核'?'<button class="withdraw" data-i="'+i+'" onclick="withdraw(this)">撤回报名</button>':'')+
+      '</div></div>';
+  }).join('');
+}
+function withdraw(btn){
+  var idx=+btn.getAttribute('data-i');
+  var visible=APPS.filter(function(a){return cur==='全部'||a.status===cur;});
+  var target=visible[idx];
+  if(!target) return;
+  APPS=APPS.filter(function(a){return a!==target;});
+  try{
+    var stored=JSON.parse(localStorage.getItem('workstudy_apps')||'[]');
+    stored=stored.filter(function(a){return !(a.id===target.id&&a.time===target.time);});
+    localStorage.setItem('workstudy_apps',JSON.stringify(stored));
+    var ap=JSON.parse(localStorage.getItem('workstudy_applied')||'[]');
+    ap=ap.filter(function(x){return x!==target.id;});
+    localStorage.setItem('workstudy_applied',JSON.stringify(ap));
+  }catch(e){}
+  render();
+  toast('已撤回报名');
+}
+renderTabs();render();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

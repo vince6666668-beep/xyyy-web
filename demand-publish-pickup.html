@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>发布取件需求</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;color:#fff;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:10px 10px 90px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+/* publish-pickup.wxss */
+.pickup-card{padding:12px;background:#fff;border:0.5px solid #e8e8e8;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.04);margin-bottom:12px;}
+.pickup-card-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:0.5px solid #f0f0f0;}
+.pickup-card-title{font-size:15px;font-weight:600;color:#333;}
+.pickup-card-delete{padding:4px 8px;font-size:12px;color:#ff6b6b;cursor:pointer;}
+.card-field{margin-top:12px;}
+.label{font-size:14px;color:#666;margin-bottom:6px;display:block;}
+.label.required::before{content:'*';color:#ff6b6b;margin-right:2px;}
+
+.picker,.code-input,.input,.time-selector{width:100%;height:40px;line-height:40px;border:1px solid #e0e0e0;border-radius:4px;padding:0 10px;font-size:14px;color:#333;background:#fafafa;outline:none;}
+.picker{text-align:center;cursor:pointer;color:#999;}
+.picker.filled{color:#333;}
+.code-input{text-align:center;background:#fafafa;}
+.code-input:focus,.input:focus{border-color:#07C160;background:#fff;}
+.input::placeholder,.code-input::placeholder{color:#999;}
+
+.tag-chips{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding-bottom:2px;-ms-overflow-style:none;scrollbar-width:none;}
+.tag-chips::-webkit-scrollbar{display:none;}
+.tag-chip{flex-shrink:0;padding:5px 11px;font-size:12px;color:#333;background:#fafafa;border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;}
+.tag-chip.active{color:#07C160;background:#f0fdf4;border-color:#07C160;}
+.tag-chip-add{color:#07C160;background:#fff;border:1px dashed #07C160;}
+.more-tag-toggle{display:flex;justify-content:center;align-items:center;height:32px;cursor:pointer;}
+.more-tag-arrow{display:inline-block;font-size:20px;line-height:1;color:#07C160;transform:rotate(90deg);transition:transform .24s;}
+.more-tag-toggle.expanded .more-tag-arrow{transform:rotate(-90deg);}
+.more-tag-menu{display:none;flex-wrap:wrap;gap:6px;margin-top:6px;padding:8px;background:#fff;border-radius:4px;}
+.more-tag-menu.show{display:flex;}
+.more-tag-item{padding:5px 11px;font-size:12px;color:#333;background:#fafafa;border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;}
+.more-tag-item.active{color:#07C160;background:#f0fdf4;border-color:#07C160;}
+.custom-tag-wrapper{display:none;align-items:center;gap:8px;margin-top:10px;}
+.custom-tag-wrapper.show{display:flex;}
+.custom-tag-input{flex:1;height:36px;border:1px solid #e0e0e0;border-radius:4px;padding:0 10px;font-size:14px;background:#fafafa;outline:none;}
+.custom-tag-add{flex-shrink:0;height:36px;line-height:36px;padding:0 16px;font-size:13px;color:#fff;background:#07C160;border-radius:4px;cursor:pointer;border:none;}
+
+.price-input-wrapper{display:flex;align-items:center;border:1px solid #e0e0e0;border-radius:4px;background:#fafafa;overflow:hidden;}
+.price-input-wrapper:focus-within{border-color:#07C160;background:#fff;}
+.currency{font-size:14px;color:#333;font-weight:bold;padding-left:10px;}
+.price-input{flex:1;height:40px;padding:0 10px;font-size:14px;color:#333;border:none;background:transparent;outline:none;}
+.price-input::placeholder{color:#999;}
+
+.add-card{height:42px;line-height:42px;text-align:center;font-size:14px;color:#07C160;background:#f7fffa;border:1px dashed #07C160;border-radius:8px;cursor:pointer;margin-bottom:16px;}
+.add-card:active{background:#e8f5e9;}
+
+.form-section{background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;}
+.section-title{font-size:16px;font-weight:bold;color:#333;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;}
+.form-row{margin-bottom:12px;}
+.form-row:last-child{margin-bottom:0;}
+
+.gender-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.gender-chip{padding:6px 14px;font-size:13px;color:#333;background:#fafafa;border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;}
+.gender-chip.active{color:#07C160;background:#f0fdf4;border-color:#07C160;}
+
+.cascader-cell{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:6px;font-size:14px;color:#999;cursor:pointer;}
+.cascader-cell.filled{color:#333;}
+.cascader-cell .arrow{font-size:18px;color:#999;}
+
+.remark-wrap{position:relative;}
+.remark-input{width:100%;height:60px;padding:10px;font-size:14px;color:#333;background:#fafafa;border:1px solid #e0e0e0;border-radius:4px;resize:none;outline:none;font-family:inherit;}
+.remark-input:focus{border-color:#07C160;background:#fff;}
+.remark-counter{margin-top:4px;text-align:right;font-size:12px;color:#999;}
+
+.time-selector{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:#999;}
+.time-selector.filled{color:#333;}
+.time-selector .arrow{font-size:20px;color:#999;}
+
+.price-readonly-wrapper{background:#f5f5f5;}
+.price-readonly{flex:1;height:40px;line-height:40px;padding:0 10px;font-size:16px;font-weight:600;color:#07C160;}
+.price-total-hint{margin-top:4px;font-size:11px;color:#999;}
+
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;border-top:1px solid #f0f0f0;z-index:10;}
+.btn-next{width:100%;height:44px;background:#07C160;color:#fff;border:none;border-radius:22px;font-size:16px;font-weight:600;cursor:pointer;}
+.btn-next:active{opacity:.9;}
+
+/* masks / sheets */
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;z-index:100;align-items:flex-end;}
+.mask.show{display:flex;}
+.sheet{width:100%;background:#fff;border-radius:16px 16px 0 0;max-height:78%;display:flex;flex-direction:column;transform:translateY(0);}
+.sheet-header{position:relative;padding:20px 15px 15px;border-bottom:0.5px solid #f0f0f0;flex-shrink:0;}
+.sheet-title{font-size:16px;font-weight:bold;color:#333;text-align:center;}
+.sheet-close{position:absolute;top:15px;right:15px;width:30px;height:30px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:20px;color:#666;cursor:pointer;line-height:1;}
+.sheet-body{flex:1;overflow-y:auto;-ms-overflow-style:none;scrollbar-width:none;}
+.sheet-body::-webkit-scrollbar{display:none;}
+.sheet-footer{padding:10px 15px 16px;border-top:0.5px solid #f0f0f0;flex-shrink:0;}
+.confirm-btn{width:100%;height:44px;background:#07C160;color:#fff;border-radius:22px;font-size:16px;font-weight:bold;border:none;cursor:pointer;}
+
+/* station dropdown */
+.station-pop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fff;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);min-width:200px;z-index:110;display:none;overflow:hidden;}
+.station-pop.show{display:block;}
+.station-opt{padding:14px 20px;font-size:15px;color:#333;text-align:center;cursor:pointer;border-bottom:0.5px solid #f0f0f0;}
+.station-opt:last-child{border-bottom:none;}
+.station-opt:active,.station-opt.active{background:#f0fdf4;color:#07C160;}
+
+/* building cascader */
+.search-bar{margin:12px 15px;height:36px;background:#f7f7f7;border-radius:8px;display:flex;align-items:center;padding:0 12px;gap:6px;color:#999;font-size:14px;}
+.search-bar input{flex:1;border:none;background:transparent;outline:none;font-size:14px;color:#333;}
+.cascader-path{display:flex;align-items:center;padding:8px 15px;gap:6px;font-size:14px;color:#07C160;}
+.cascader-path .dot{width:6px;height:6px;border-radius:50%;background:#07C160;}
+.cascader-path .chev{margin-left:auto;color:#ccc;}
+.building-list{padding:0 15px 20px;}
+.building-item{padding:16px 0;font-size:15px;color:#333;cursor:pointer;border-bottom:0.5px solid #f5f5f5;}
+.building-item:last-child{border-bottom:none;}
+.building-item:active{color:#07C160;}
+
+/* deadline picker */
+.section-label{padding:10px 15px;font-size:14px;font-weight:bold;color:#333;border-bottom:0.5px solid #f0f0f0;}
+.date-scroll{overflow-x:auto;padding:10px;-ms-overflow-style:none;scrollbar-width:none;}
+.date-scroll::-webkit-scrollbar{display:none;}
+.date-list{display:inline-flex;gap:8px;min-width:100%;}
+.date-item{flex-shrink:0;width:80px;padding:12px 10px;border-radius:8px;border:1px solid #e0e0e0;background:#fafafa;display:flex;flex-direction:column;align-items:center;cursor:pointer;}
+.date-item.active{background:#e8f8ef;border-color:#07C160;}
+.date-value{font-size:15px;color:#333;font-weight:600;margin-bottom:4px;white-space:nowrap;}
+.date-week{font-size:12px;color:#999;}
+.date-item.active .date-value,.date-item.active .date-week{color:#07C160;}
+
+.time-mode-switch{display:flex;margin:10px 15px;background:#f5f5f5;border-radius:6px;padding:3px;}
+.mode-tab{flex:1;height:32px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:13px;color:#666;cursor:pointer;}
+.mode-tab.active{background:#fff;color:#07C160;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+.common-time-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:10px 15px;}
+.common-time-item{padding:10px 8px;background:#f8f8f8;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:1px solid transparent;cursor:pointer;min-height:50px;}
+.common-time-item.active{background:#e8f8ef;border-color:#07C160;}
+.time-label{font-size:14px;font-weight:bold;color:#333;margin-bottom:4px;}
+.common-time-item.active .time-label{color:#07C160;}
+.time-val{font-size:16px;color:#666;font-weight:600;}
+.common-time-item.active .time-val{color:#07C160;}
+.check-ico{position:absolute;top:4px;right:4px;width:18px;height:18px;background:#07C160;color:#fff;border-radius:50%;font-size:10px;display:none;align-items:center;justify-content:center;}
+.common-time-item.active .check-ico{display:flex;}
+
+.custom-time-wrap{display:none;padding:0 10px 10px;}
+.custom-time-wrap.show{display:block;}
+.time-select-container{display:flex;gap:8px;margin-top:10px;}
+.time-select-group{flex:1;}
+.time-select-label{font-size:13px;color:#666;margin-bottom:6px;text-align:center;}
+.time-select-scroll{max-height:150px;overflow-y:auto;}
+.time-hour-item{height:35px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border-radius:4px;background:#f8f8f8;font-size:14px;color:#333;cursor:pointer;}
+.time-hour-item.active{background:#e8f5e9;border:1px solid #07C160;color:#07C160;font-weight:bold;}
+
+.time-hint{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#666;text-align:center;padding:8px;background:#f8f8f8;border-radius:4px;margin:8px 15px 10px;}
+.hint-dot{width:14px;height:14px;border-radius:50%;background:#07C160;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* hide scrollbar keep scroll + lock outer size */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="home.html?tab=pickup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">发布取件需求</div>
+  </div>
+
+  <div class="page-body" id="pageBody">
+    <div id="cardList"></div>
+    <div class="add-card" onclick="addCard()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:-2px;margin-right:2px"><path d="M12 5v14M5 12h14"/></svg>添加包裹</div>
+
+    <div class="form-section">
+      <div class="section-title">性别要求</div>
+      <div class="gender-chips" id="genderChips">
+        <div class="gender-chip active" data-v="any" onclick="selectGender(this)">不限</div>
+        <div class="gender-chip" data-v="male" onclick="selectGender(this)">限男生</div>
+        <div class="gender-chip" data-v="female" onclick="selectGender(this)">限女生</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">收件地点</div>
+      <div class="form-row">
+        <div class="label required">送达建筑</div>
+        <div class="cascader-cell" id="buildingCell" onclick="openBuilding()">
+          <span id="buildingText">请选择送达建筑</span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="label required">详细地址</div>
+        <input class="input" id="detailAddr" placeholder="如：203" style="width:93%;"/>
+      </div>
+      <div class="form-row">
+        <div class="label">备注</div>
+        <div class="remark-wrap">
+          <textarea class="remark-input" id="remark" maxlength="100" oninput="updateRemark()"></textarea>
+          <div class="remark-counter"><span id="remarkLen">0</span>/100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">时间和价格</div>
+      <div class="form-row">
+        <div class="label required">截止日期</div>
+        <div class="time-selector" id="deadlineCell" onclick="openDeadline()">
+          <span id="deadlineText">选择截止时间</span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="label required">订单总价</div>
+        <div class="price-input-wrapper price-readonly-wrapper">
+          <span class="currency">¥</span>
+          <div class="price-readonly" id="totalPrice">0.00</div>
+        </div>
+        <div class="price-total-hint">所有包裹价格自动合计，不支持直接修改</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn-next" onclick="nextStep()">下一步</button>
+  </div>
+
+  <!-- 驿站选择 -->
+  <div class="mask" id="stationMask" onclick="closeStation(event)">
+    <div class="station-pop" id="stationPop" onclick="event.stopPropagation()">
+      <div class="station-opt" onclick="pickStation('北苑菜鸟驿站')">北苑菜鸟驿站</div>
+      <div class="station-opt" onclick="pickStation('南苑菜鸟驿站')">南苑菜鸟驿站</div>
+    </div>
+  </div>
+
+  <!-- 送达建筑 -->
+  <div class="mask" id="buildingMask" onclick="closeBuilding(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div class="sheet-title">请选择送达建筑</div>
+        <div class="sheet-close" onclick="closeBuilding()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      </div>
+      <div class="sheet-body">
+        <div class="search-bar">
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+          <input placeholder="搜索建筑" id="buildingSearch" oninput="filterBuildings()"/>
+        </div>
+        <div class="cascader-path">
+          <span class="dot"></span>
+          <span id="cascaderPath">选择选项</span>
+          <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+        <div class="building-list" id="buildingList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 截止时间 -->
+  <div class="mask" id="deadlineMask" onclick="closeDeadline(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div class="sheet-title" style="text-align:left;">选择截止时间</div>
+        <div class="sheet-close" onclick="closeDeadline()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+      </div>
+      <div class="sheet-body">
+        <div class="section-label">截止日期（必选）</div>
+        <div class="date-scroll">
+          <div class="date-list" id="dateList"></div>
+        </div>
+        <div class="time-mode-switch">
+          <div class="mode-tab active" id="tabCommon" onclick="switchMode(true)">常用时间</div>
+          <div class="mode-tab" id="tabCustom" onclick="switchMode(false)">自定义时间</div>
+        </div>
+        <div id="commonPanel">
+          <div class="section-label">选择时间（可选）</div>
+          <div class="common-time-list" id="commonTimes"></div>
+          <div class="time-hint">
+            <span class="hint-dot">i</span>
+            <span id="timeHintText">不选择时间则默认为当天23:59前送达</span>
+          </div>
+        </div>
+        <div class="custom-time-wrap" id="customPanel">
+          <div class="section-label" style="border:none;padding-left:5px;">选择时间（可选）</div>
+          <div class="time-select-container">
+            <div class="time-select-group">
+              <div class="time-select-label">小时</div>
+              <div class="time-select-scroll" id="hourList"></div>
+            </div>
+            <div class="time-select-group">
+              <div class="time-select-label">分钟</div>
+              <div class="time-select-scroll" id="minuteList"></div>
+            </div>
+          </div>
+          <div class="time-hint">
+            <span class="hint-dot">i</span>
+            <span>不选择时间则默认为当天23:59前送达</span>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button class="confirm-btn" onclick="confirmDeadline()">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var PRESET_TAGS = ['衣服','数码配件','数码产品','书籍','日用品','食品','文件','其他'];
+var MORE_BUILDINGS = {
+  '宿舍楼': ['一号宿舍楼','二号宿舍楼','三号宿舍楼','四号宿舍楼'],
+  '教学楼': ['一号教学楼','二号教学楼','三号教学楼'],
+  '实训楼': ['一号实训楼','二号实训楼','三号实训楼','四号实训楼'],
+  '餐厅': ['一食堂','二食堂','三食堂']
+};
+var COMMON_TIMES = [
+  {label:'下午', time:'14:00'},
+  {label:'傍晚', time:'20:00'},
+  {label:'晚上', time:'23:59'}
+];
+var WEEK = ['日','一','二','三','四','五','六'];
+var cards = [];
+var station = '';
+var gender = 'any';
+var building = '';
+var buildingLevel = 0;
+var buildingCategory = '';
+var selectedDateIdx = 0;
+var selectedCommonIdx = -1;
+var useCommon = true;
+var hourIdx = 14;
+var minuteIdx = 0;
+var activeStationCard = 0;
+
+function r2(n){ return (Math.round(n*100)/100).toFixed(2); }
+
+function createCard(){
+  return { pickupCode:'', tag:'', custom:'', showCustom:false, showMore:false, price:'' };
+}
+
+function renderCards(){
+  var html = '';
+  cards.forEach(function(card, i){
+    var tags = PRESET_TAGS.slice(0,4);
+    var more = PRESET_TAGS.slice(4);
+    var tagHtml = tags.map(function(t){
+      return '<div class="tag-chip'+(card.tag===t?' active':'')+'" onclick="selectTag('+i+',\''+t+'\')">'+t+'</div>';
+    }).join('') +
+    '<div class="tag-chip tag-chip-add'+(card.showCustom||(card.tag&&PRESET_TAGS.indexOf(card.tag)<0)?' active':'')+'" onclick="toggleCustom('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="vertical-align:-1px;margin-right:1px"><path d="M12 5v14M5 12h14"/></svg>自定义</div>';
+
+    var moreHtml = more.map(function(t){
+      return '<div class="more-tag-item'+(card.tag===t?' active':'')+'" onclick="selectTag('+i+',\''+t+'\')">'+t+'</div>';
+    }).join('');
+
+    html += '<div class="pickup-card">'+
+      '<div class="pickup-card-header">'+
+        '<div class="pickup-card-title">包裹 '+(i+1)+'</div>'+
+        (i>0?'<div class="pickup-card-delete" onclick="deleteCard('+i+')">删除</div>':'')+
+      '</div>'+
+      '<div class="card-field">'+
+        '<div class="label required">取件驿站</div>'+
+        (i===0
+          ? '<div class="picker'+(station?' filled':'')+'" onclick="openStation('+i+')">'+(station||'请选择取件驿站')+'</div>'
+          : '<div class="picker" style="color:#999;background:#f5f5f5;">'+(station||'沿用上一张包裹地址')+'</div>')+
+      '</div>'+
+      '<div class="card-field">'+
+        '<div class="label required">取件码</div>'+
+        '<input class="code-input" placeholder="请输入取件码" value="'+card.pickupCode+'" oninput="cards['+i+'].pickupCode=this.value"/>'+
+      '</div>'+
+      '<div class="card-field">'+
+        '<div class="label required">物品标签</div>'+
+        '<div class="tag-chips">'+tagHtml+'</div>'+
+        '<div class="more-tag-menu'+(card.showMore?' show':'')+'">'+moreHtml+'</div>'+
+        '<div class="more-tag-toggle'+(card.showMore?' expanded':'')+'" onclick="toggleMore('+i+')">'+
+          '<span class="more-tag-arrow">》</span>'+
+        '</div>'+
+        '<div class="custom-tag-wrapper'+(card.showCustom?' show':'')+'">'+
+          '<input class="custom-tag-input" maxlength="8" placeholder="自定义标签，最多 8 个字" value="'+card.custom+'" oninput="cards['+i+'].custom=this.value" id="custom'+i+'"/>'+
+          '<button class="custom-tag-add" onclick="addCustomTag('+i+')">添加</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card-field">'+
+        '<div class="label required">价格</div>'+
+        '<div class="price-input-wrapper">'+
+          '<span class="currency">¥</span>'+
+          '<input class="price-input" placeholder="请输入金额" value="'+card.price+'" oninput="onPrice('+i+',this.value)"/>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  });
+  document.getElementById('cardList').innerHTML = html;
+  updateTotal();
+}
+
+function addCard(){ cards.push(createCard()); renderCards(); }
+function deleteCard(i){ cards.splice(i,1); renderCards(); }
+function selectTag(i,t){ cards[i].tag=t; cards[i].showCustom=false; cards[i].custom=''; renderCards(); }
+function toggleMore(i){ cards[i].showMore=!cards[i].showMore; renderCards(); }
+function toggleCustom(i){ cards[i].showCustom=!cards[i].showCustom; if(cards[i].showCustom) cards[i].tag=''; renderCards(); }
+function addCustomTag(i){
+  var v=(cards[i].custom||'').trim();
+  if(!v) return;
+  cards[i].tag=v; cards[i].showCustom=false; renderCards();
+}
+function onPrice(i,v){ cards[i].price=v; updateTotal(); }
+function updateTotal(){
+  var sum=0;
+  cards.forEach(function(c){ var n=parseFloat(c.price); if(Number.isFinite(n)) sum+=n; });
+  document.getElementById('totalPrice').textContent=r2(sum);
+}
+
+function selectGender(el){
+  document.querySelectorAll('.gender-chip').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+  gender=el.getAttribute('data-v');
+}
+function updateRemark(){
+  document.getElementById('remarkLen').textContent=document.getElementById('remark').value.length;
+}
+
+/* station */
+function openStation(i){
+  activeStationCard=i;
+  document.getElementById('stationMask').classList.add('show');
+  document.getElementById('stationPop').classList.add('show');
+}
+function closeStation(e){
+  if(e && e.target && e.target!==document.getElementById('stationMask')) return;
+  document.getElementById('stationMask').classList.remove('show');
+  document.getElementById('stationPop').classList.remove('show');
+}
+function pickStation(name){
+  station=name;
+  document.getElementById('stationMask').classList.remove('show');
+  document.getElementById('stationPop').classList.remove('show');
+  renderCards();
+}
+
+/* building cascader */
+function openBuilding(){
+  buildingLevel=0; buildingCategory='';
+  document.getElementById('cascaderPath').textContent='选择选项';
+  document.getElementById('buildingSearch').value='';
+  renderBuildingList();
+  document.getElementById('buildingMask').classList.add('show');
+}
+function closeBuilding(e){
+  if(e && e.target!==document.getElementById('buildingMask')) return;
+  document.getElementById('buildingMask').classList.remove('show');
+}
+function renderBuildingList(){
+  var q=(document.getElementById('buildingSearch').value||'').trim();
+  var list=document.getElementById('buildingList');
+  var html='';
+  if(buildingLevel===0){
+    Object.keys(MORE_BUILDINGS).forEach(function(k){
+      if(q && k.indexOf(q)<0 && !MORE_BUILDINGS[k].some(function(b){return b.indexOf(q)>=0;})) return;
+      html+='<div class="building-item" onclick="pickCategory(\''+k+'\')">'+k+'</div>';
+    });
+  } else {
+    MORE_BUILDINGS[buildingCategory].forEach(function(b){
+      if(q && b.indexOf(q)<0) return;
+      html+='<div class="building-item" onclick="pickBuilding(\''+b+'\')">'+b+'</div>';
+    });
+  }
+  list.innerHTML=html;
+}
+function pickCategory(k){
+  buildingCategory=k; buildingLevel=1;
+  document.getElementById('cascaderPath').textContent=k;
+  renderBuildingList();
+}
+function pickBuilding(b){
+  building=b;
+  var cell=document.getElementById('buildingCell');
+  document.getElementById('buildingText').textContent=b;
+  cell.classList.add('filled');
+  document.getElementById('buildingMask').classList.remove('show');
+}
+function filterBuildings(){ renderBuildingList(); }
+
+/* deadline */
+function buildDates(){
+  var list=document.getElementById('dateList');
+  var html='';
+  var now=new Date();
+  for(var i=0;i<7;i++){
+    var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()+i);
+    var label=(d.getMonth()+1)+'月'+d.getDate()+'日';
+    var week='周'+WEEK[d.getDay()];
+    html+='<div class="date-item'+(i===selectedDateIdx?' active':'')+'" onclick="selectDate('+i+')">'+
+      '<div class="date-value">'+label+'</div><div class="date-week">'+week+'</div></div>';
+  }
+  list.innerHTML=html;
+}
+function selectDate(i){ selectedDateIdx=i; buildDates(); }
+function buildCommonTimes(){
+  var html='';
+  COMMON_TIMES.forEach(function(t,i){
+    html+='<div class="common-time-item'+(i===selectedCommonIdx?' active':'')+'" onclick="selectCommon('+i+')">'+
+      '<div class="time-label">'+t.label+'</div><div class="time-val">'+t.time+'</div>'+
+      '<div class="check-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 13l4 4L19 7"/></svg></div></div>';
+  });
+  document.getElementById('commonTimes').innerHTML=html;
+  document.getElementById('timeHintText').textContent=
+    selectedCommonIdx>=0 ? '再次点击可取消时间选择' : '不选择时间则默认为当天23:59前送达';
+}
+function selectCommon(i){
+  selectedCommonIdx = selectedCommonIdx===i ? -1 : i;
+  buildCommonTimes();
+}
+function switchMode(common){
+  useCommon=common;
+  document.getElementById('tabCommon').classList.toggle('active', common);
+  document.getElementById('tabCustom').classList.toggle('active', !common);
+  document.getElementById('commonPanel').style.display=common?'block':'none';
+  document.getElementById('customPanel').classList.toggle('show', !common);
+}
+function buildHourMinute(){
+  var h='', m='';
+  for(var i=0;i<24;i++){
+    var s=('0'+i).slice(-2);
+    h+='<div class="time-hour-item'+(i===hourIdx?' active':'')+'" onclick="hourIdx='+i+';buildHourMinute()">'+s+'</div>';
+  }
+  for(var j=0;j<60;j+=5){
+    var s2=('0'+j).slice(-2);
+    m+='<div class="time-hour-item'+(j===minuteIdx?' active':'')+'" onclick="minuteIdx='+j+';buildHourMinute()">'+s2+'</div>';
+  }
+  document.getElementById('hourList').innerHTML=h;
+  document.getElementById('minuteList').innerHTML=m;
+}
+function openDeadline(){
+  buildDates(); buildCommonTimes(); buildHourMinute();
+  document.getElementById('deadlineMask').classList.add('show');
+}
+function closeDeadline(e){
+  if(e && e.target!==document.getElementById('deadlineMask')) return;
+  document.getElementById('deadlineMask').classList.remove('show');
+}
+function confirmDeadline(){
+  var now=new Date();
+  var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()+selectedDateIdx);
+  var dateStr=(d.getMonth()+1)+'月'+d.getDate()+'日 周'+WEEK[d.getDay()];
+  var timeStr='23:59';
+  if(useCommon && selectedCommonIdx>=0) timeStr=COMMON_TIMES[selectedCommonIdx].time;
+  else if(!useCommon) timeStr=('0'+hourIdx).slice(-2)+':'+('0'+minuteIdx).slice(-2);
+  var text=dateStr+' '+timeStr;
+  document.getElementById('deadlineText').textContent=text;
+  document.getElementById('deadlineCell').classList.add('filled');
+  document.getElementById('deadlineMask').classList.remove('show');
+}
+
+function nextStep(){
+  if(!station){ alert('请选择取件驿站'); return; }
+  for(var i=0;i<cards.length;i++){
+    if(!cards[i].pickupCode.trim()){ alert('请填写包裹 '+(i+1)+' 取件码'); return; }
+    if(!cards[i].tag){ alert('请选择包裹 '+(i+1)+' 物品标签'); return; }
+    if(!cards[i].price || !Number.isFinite(parseFloat(cards[i].price))){ alert('请填写包裹 '+(i+1)+' 价格'); return; }
+  }
+  if(!building){ alert('请选择送达建筑'); return; }
+  if(!document.getElementById('detailAddr').value.trim()){ alert('请填写详细地址'); return; }
+  if(!document.getElementById('deadlineCell').classList.contains('filled')){ alert('请选择截止时间'); return; }
+  location.href='demand-preview.html';
+}
+
+cards=[createCard()];
+renderCards();
+</script>
+
+<script>
+/* sync zoom on resize; CSS already sets initial zoom to avoid flash */
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

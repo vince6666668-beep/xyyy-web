@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>跑步中</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+
+.map-info{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;padding:9px 14px;border-bottom:.5px solid #f0f0f0;flex-shrink:0;font-size:11px;}
+.mi-status{display:flex;align-items:center;gap:5px;color:#07C160;font-weight:500;white-space:nowrap;}
+.mi-dot{width:6px;height:6px;border-radius:50%;background:#07C160;flex-shrink:0;}
+.mi-status.free{color:#999;}
+.mi-status.free .mi-dot{background:#bbb;}
+.mi-loc{display:flex;align-items:center;gap:4px;color:#999;white-space:nowrap;}
+.mi-loc .tag-ic{width:12px;height:12px;display:block;flex-shrink:0;color:#07C160;}
+.map-wrap{position:relative;height:348px;background:#edf1ee;flex-shrink:0;}
+.map-wrap > svg{width:100%;height:100%;display:block;}
+.paused-mask{position:absolute;inset:0;background:rgba(255,255,255,.45);display:none;align-items:center;justify-content:center;}
+.paused-mask.show{display:flex;}
+.paused-pill{background:rgba(0,0,0,.7);color:#fff;font-size:13px;padding:8px 16px;border-radius:16px;display:flex;align-items:center;gap:6px;}
+
+.hud{position:relative;z-index:5;margin:0 12px;background:#fff;border-radius:12px;padding:18px 10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.clock{text-align:center;font-size:48px;font-weight:700;color:#333;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.05;}
+.clock-label{text-align:center;font-size:11px;color:#bbb;margin-top:4px;}
+.metrics{display:flex;margin-top:16px;padding-top:14px;border-top:.5px solid #f2f2f2;}
+.metric{flex:1;text-align:center;position:relative;}
+.metric+.metric::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:.5px;background:#eee;}
+.metric b{display:block;font-size:21px;color:#333;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;}
+.metric b small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+.metric span{display:block;font-size:11px;color:#999;margin-top:5px;}
+
+.goal{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:.5px solid #f2f2f2;font-size:11px;color:#999;}
+.goal .gbar{flex:1;height:5px;border-radius:3px;background:#eff3f0;overflow:hidden;}
+.goal .gbar i{display:block;height:100%;width:0;border-radius:3px;background:#07C160;transition:width .3s;}
+.goal b{font-size:11px;font-weight:600;color:#bbb;white-space:nowrap;}
+.goal.reach b{color:#07C160;}
+.end-goal{text-align:center;font-size:12px;line-height:1.6;border-radius:8px;padding:8px 10px;margin:0 0 12px;}
+.end-goal.ok{color:#04783f;background:#eafaf1;}
+.end-goal.warn{color:#b26a00;background:#fff7e8;}
+
+.actions{display:flex;gap:12px;padding:22px 24px 0;}
+.btn{height:52px;border-radius:26px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-pause{width:142px;background:#fff;color:#07C160;border:1.5px solid #07C160;}
+.btn-pause.paused{background:#07C160;color:#fff;border-color:#07C160;}
+.btn-end{flex:1;background:#07C160;color:#fff;border:none;}
+.btn:active{opacity:.88;}
+
+.end-mask{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s;z-index:100;}
+.end-mask.show{opacity:1;pointer-events:auto;}
+.end-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0));transform:translateY(105%);transition:transform .26s ease;z-index:110;}
+.end-sheet.show{transform:translateY(0);}
+.end-sheet h3{font-size:16px;color:#333;font-weight:600;text-align:center;margin-bottom:14px;}
+.end-data{display:flex;background:#f7f9f8;border-radius:10px;padding:12px 6px;margin-bottom:6px;}
+.end-data div{flex:1;text-align:center;}
+.end-data b{display:block;font-size:17px;color:#333;font-weight:700;font-variant-numeric:tabular-nums;}
+.end-data b small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+.end-data span{display:block;font-size:10px;color:#999;margin-top:3px;}
+.end-note{text-align:center;font-size:11px;color:#999;margin-bottom:14px;}
+.end-btns{display:flex;gap:10px;}
+.end-btn{flex:1;height:46px;border:none;border-radius:23px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.end-btn.ghost{background:#f5f5f5;color:#333;}
+.end-btn.primary{background:#07C160;color:#fff;}
+
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:70%;text-align:center;line-height:1.6;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <button class="nav-back" type="button" onclick="exitRun()" aria-label="退出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="nav-title">跑步中</div>
+  </div>
+
+  <div class="map-info">
+    <span class="mi-status" id="mapStatusWrap"><span class="mi-dot"></span><span id="mapStatus">夜跑时段 · 操场内</span></span>
+    <span class="mi-loc"><svg class="tag-ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>模拟定位 · 学校田径场（近篮球场）</span></span>
+  </div>
+
+  <div class="map-wrap" id="mapWrap">
+    <div class="paused-mask" id="pausedMask"><div class="paused-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>已暂停，点击继续</div></div>
+  </div>
+
+  <div class="hud">
+    <div class="clock" id="clock">00:00</div>
+    <div class="clock-label">运动时长</div>
+    <div class="metrics">
+      <div class="metric"><b id="dist">0.00<small>km</small></b><span>公里</span></div>
+      <div class="metric"><b id="pace">5'40"</b><span>配速 /km</span></div>
+      <div class="metric"><b id="laps">0<small>圈</small></b><span>已跑圈数</span></div>
+    </div>
+    <div class="goal" id="goalRow">
+      <span>达标 2 圈 · 800m</span>
+      <div class="gbar"><i id="goalFill"></i></div>
+      <b id="goalState">未达标</b>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-pause" type="button" id="pauseBtn" onclick="togglePause()">暂停</button>
+    <button class="btn btn-end" type="button" onclick="askEnd()">结束运动</button>
+  </div>
+
+  <div class="end-mask" id="endMask" onclick="closeEnd()"></div>
+  <div class="end-sheet" id="endSheet">
+    <h3 id="endTitle">结束本次运动？</h3>
+    <div class="end-data">
+      <div><b id="endDist">0.00<small>km</small></b><span>已跑公里</span></div>
+      <div><b id="endTime">00:00</b><span>运动时长</span></div>
+      <div><b id="endLaps">0<small>圈</small></b><span>已跑圈数</span></div>
+    </div>
+    <div class="end-goal ok" id="endGoal"></div>
+    <div class="end-note" id="endNote">结束后将保存记录，并计入排名与统计</div>
+    <div class="end-btns">
+      <button class="end-btn ghost" type="button" onclick="closeEnd()">继续跑步</button>
+      <button class="end-btn primary" type="button" onclick="confirmEnd()">结束并保存</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="assets/run.js"></script>
+<script>
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+var active=runGetActive();
+if(!active){
+  active={startedAt:Date.now(),elapsed:0,dist:0,paused:false,mode:'group'};
+  runSaveActive(active);
+}
+if(!active.mode) active.mode='group';
+var MODE=runModeMeta(active.mode);
+var timer=null;
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},1600);
+}
+function pad(n){return String(n).padStart(2,'0');}
+function hm(d){return pad(d.getHours())+':'+pad(d.getMinutes());}
+function render(){
+  document.getElementById('clock').textContent=runFmtClock(active.elapsed);
+  document.getElementById('dist').innerHTML=runFmtDist(active.dist)+'<small>km</small>';
+  document.getElementById('pace').textContent=runFmtPace(RUN_CFG.paceSec);
+  document.getElementById('laps').innerHTML=runLaps(active.dist)+'<small>圈</small>';
+  runSetTrackProgress((active.dist % RUN_CFG.lapMeters)/RUN_CFG.lapMeters);
+  var reach=runIsReach(active.dist);
+  document.getElementById('goalFill').style.width=runGoalPct(active.dist)+'%';
+  document.getElementById('goalState').textContent=reach?'已达标':'未达标';
+  document.getElementById('goalRow').classList.toggle('reach',reach);
+  var paused=!!active.paused;
+  document.getElementById('pausedMask').classList.toggle('show',paused);
+  var pb=document.getElementById('pauseBtn');
+  pb.textContent=paused?'继续':'暂停';
+  pb.classList.toggle('paused',paused);
+}
+function tick(){
+  if(active.paused) return;
+  active.elapsed+=1;
+  active.dist+=runSpeed();
+  runSaveActive(active);
+  render();
+}
+function togglePause(){
+  active.paused=!active.paused;
+  runSaveActive(active);
+  render();
+}
+function exitRun(){
+  runSaveActive(active);
+  location.href='run-home.html';
+}
+var wasPaused=false;
+function askEnd(){
+  wasPaused=!!active.paused;
+  if(!active.paused){active.paused=true;runSaveActive(active);render();}
+  var reach=runIsReach(active.dist);
+  document.getElementById('endTitle').textContent=reach?'本次已达标，结束运动？':'本次还没达标，确定结束？';
+  document.getElementById('endDist').innerHTML=runFmtDist(active.dist)+'<small>km</small>';
+  document.getElementById('endTime').textContent=runFmtClock(active.elapsed);
+  document.getElementById('endLaps').innerHTML=runLaps(active.dist)+'<small>圈</small>';
+  var eg=document.getElementById('endGoal');
+  eg.className='end-goal '+(reach?'ok':'warn');
+  eg.innerHTML=reach
+    ? '<b>已达标</b> · '+runFmtDist(active.dist)+' km（'+runLaps(active.dist)+' 圈），已达到 2 圈 800m 标准'
+    : '<b>未达标</b> · 还差 '+runFmtDist(RUN_CFG.targetMeters-active.dist)+' km（2 圈 800m），现在结束将记为未达标';
+  document.getElementById('endNote').textContent=(MODE.key==='group')
+    ? (reach?'结束后保存记录，计入完成率、排名与统计':'结束后仍可保存记录，但本次不计完成率')
+    : '结束后保存记录，只记里程，不计完成率';
+  document.getElementById('endMask').classList.add('show');
+  document.getElementById('endSheet').classList.add('show');
+}
+function closeEnd(){
+  document.getElementById('endMask').classList.remove('show');
+  document.getElementById('endSheet').classList.remove('show');
+  if(!wasPaused&&active.paused){active.paused=false;runSaveActive(active);render();}
+}
+function confirmEnd(){
+  document.getElementById('endMask').classList.remove('show');
+  document.getElementById('endSheet').classList.remove('show');
+  finishRun();
+}
+function finishRun(){
+  clearInterval(timer);
+  var start=new Date(active.startedAt), end=new Date();
+  var dist=Math.round(active.dist);
+  var dur=Math.max(1,active.elapsed);
+  var night=runIsNight(start);
+  var rec={
+    id:'u'+Date.now(),
+    date:(start.getMonth()+1)+'月'+start.getDate()+'日',
+    week:WEEK[start.getDay()],
+    start:hm(start),
+    end:hm(end),
+    dur:dur,
+    dist:dist,
+    pace:dist>0?Math.round(dur/(dist/1000)):RUN_CFG.paceSec,
+    night:night,
+    area:night?'操场内':'不限区域',
+    tag:'有效',
+    mode:MODE.key,
+    reach:runIsReach(dist)
+  };
+  runSaveRecord(rec);
+  runClearActive();
+  location.href='run-result.html?id='+rec.id;
+}
+(function init(){
+  var d=new Date(active.startedAt);
+  var night=runIsNight(d);
+  var el=document.getElementById('mapStatus');
+  if(MODE.key==='fun'){
+    el.textContent='欢乐跑 · 不限区域';
+    document.getElementById('mapStatusWrap').classList.add('free');
+  }else{
+    el.textContent=night?'集体跑 · 夜跑时段 · 操场内':'集体跑 · 非夜跑时段';
+    document.getElementById('mapStatusWrap').classList.toggle('free',!night);
+  }
+  document.querySelector('.nav-title').textContent=MODE.name+'中';
+  document.title=MODE.name+'中';
+  document.getElementById('mapWrap').insertAdjacentHTML('afterbegin',runTrackSvg({progress:((active.dist%RUN_CFG.lapMeters)/RUN_CFG.lapMeters),showTrail:active.dist>0?true:false}));
+  render();
+  timer=setInterval(tick,1000);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

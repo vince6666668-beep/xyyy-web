@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>拼车</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.filter-bar{background:#fff;padding:12px 15px;border-bottom:0.5px solid #e5e5e5;}
+.filter-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.filter-row:last-child{margin-bottom:0;}
+.filter-label{font-size:14px;color:#666;width:56px;flex-shrink:0;}
+.filter-value{flex:1;height:36px;background:#f5f5f5;border-radius:8px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#333;}
+.filter-value.fixed{color:#999;}
+select.filter-select,input.filter-select{flex:1;height:36px;background:#f5f5f5;border:none;border-radius:8px;padding:0 12px;font-size:14px;color:#333;outline:none;}
+
+.list{padding:12px 15px 80px;display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border-radius:8px;padding:15px;box-shadow:0 1px 4px rgba(0,0,0,0.05);text-decoration:none;color:inherit;display:block;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.dest{font-size:16px;font-weight:600;color:#333;}
+.price-tag{background:rgba(12,193,96,0.1);color:#07C160;font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;}
+.meta{font-size:13px;color:#666;line-height:1.8;}
+.meta b{color:#333;font-weight:500;}
+.seats{color:#07C160;font-weight:600;}
+.seats.full{color:#999;}
+.publisher{margin-top:8px;padding-top:8px;border-top:0.5px solid #e5e5e5;font-size:13px;color:#999;display:flex;justify-content:space-between;}
+
+.fab{position:absolute;right:20px;bottom:24px;height:44px;padding:0 18px;background:#07C160;color:#fff;border:none;border-radius:22px;font-size:14px;display:flex;align-items:center;gap:4px;box-shadow:0 4px 12px rgba(12,193,96,0.35);cursor:pointer;text-decoration:none;z-index:10;}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+
+/* hide scrollbar keep scroll + lock outer size */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="home.html?tab=carpool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">拼车</div>
+  </div>
+  <div class="page-body">
+    <div class="filter-bar">
+      <div class="filter-row">
+        <span class="filter-label">出发地</span>
+        <div class="filter-value fixed">华南商贸职业学院</div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">目的地</span>
+        <select class="filter-select" id="destinationFilter" onchange="onDestChange()">
+          <option value="all">全部目的地</option>
+          <option value="地铁A站">地铁A站</option>
+          <option value="地铁B站">地铁B站</option>
+          <option value="近代广场">近代广场</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="filter-row" id="customRow" style="display:none;">
+        <span class="filter-label"></span>
+        <input class="filter-select" id="customDest" placeholder="请输入自定义目的地" oninput="renderList()"/>
+      </div>
+    </div>
+
+    <div class="list" id="orderList"></div>
+  </div>
+  <a class="fab" href="carpool-publish.html?from=list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:-2px;margin-right:2px"><path d="M12 5v14M5 12h14"/></svg>发布拼车</a>
+</div>
+<script>
+var departureLocation = '华南商贸职业学院';
+var orderList = [
+  {orderId:'CP001',destinationLocation:'地铁A站',pricePerSeat:15,departureTime:'2026-12-20 18:00',meetingPoint:'学校南门快递柜旁',availableSeats:3,totalSeats:4,publisherName:'王同学'},
+  {orderId:'CP002',destinationLocation:'地铁B站',pricePerSeat:12,departureTime:'2026-12-20 20:30',meetingPoint:'宿舍东门门卫室',availableSeats:0,totalSeats:3,publisherName:'李同学'},
+  {orderId:'CP003',destinationLocation:'近代广场',pricePerSeat:18,departureTime:'2026-12-21 09:00',meetingPoint:'图书馆一楼大厅',availableSeats:2,totalSeats:4,publisherName:'张同学'},
+  {orderId:'CP004',destinationLocation:'地铁A站',pricePerSeat:10,departureTime:'2026-12-21 14:00',meetingPoint:'食堂西门',availableSeats:1,totalSeats:4,publisherName:'赵同学'},
+  {orderId:'CP005',destinationLocation:'虹桥火车站',pricePerSeat:25,departureTime:'2026-12-22 06:30',meetingPoint:'学校北门',availableSeats:2,totalSeats:4,publisherName:'陈同学'},
+  {orderId:'CP006',destinationLocation:'近代广场',pricePerSeat:8,departureTime:'2026-12-20 21:00',meetingPoint:'体育馆南侧',availableSeats:0,totalSeats:3,publisherName:'周同学'}
+];
+
+function onDestChange(){
+  var v = document.getElementById('destinationFilter').value;
+  document.getElementById('customRow').style.display = (v === 'custom') ? 'flex' : 'none';
+  renderList();
+}
+
+function renderList(){
+  var dest = document.getElementById('destinationFilter').value;
+  var custom = (document.getElementById('customDest').value || '').trim();
+  var list = orderList.filter(function(o){
+    if(dest === 'all') return true;
+    if(dest === 'custom') return custom ? o.destinationLocation.indexOf(custom) > -1 : true;
+    return o.destinationLocation === dest;
+  });
+  var html = '';
+  list.forEach(function(o){
+    var full = o.availableSeats <= 0;
+    html += '<a class="card" href="carpool-detail.html?from=list&orderId='+o.orderId+'">'+
+      '<div class="card-top"><div class="dest">'+o.destinationLocation+'</div><div class="price-tag">¥'+o.pricePerSeat+'/座</div></div>'+
+      '<div class="meta">'+
+        '<div><b>出发时间</b>　'+o.departureTime+'</div>'+
+        '<div><b>集合地点</b>　'+o.meetingPoint+'</div>'+
+        '<div><b>剩余座位</b>　<span class="seats'+(full?' full':'')+'">'+(full?'已满':o.availableSeats+'/'+o.totalSeats)+'</span></div>'+
+      '</div>'+
+      '<div class="publisher"><span>发起人 '+o.publisherName+'</span><span>出发地 '+departureLocation+'</span></div>'+
+    '</a>';
+  });
+  if(!list.length) html = '<div class="empty">暂无拼车订单</div>';
+  document.getElementById('orderList').innerHTML = html;
+}
+renderList();
+</script>
+
+<script>
+/* sync zoom on resize; CSS already sets initial zoom to avoid flash */
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

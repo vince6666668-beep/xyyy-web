@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>发布失物招领</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;cursor:pointer;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;padding:12px 12px 96px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.card-title{font-size:13px;color:#333;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.card-title .hint{font-size:11px;color:#999;font-weight:400;}
+
+.type-seg{display:flex;gap:0;background:#f5f5f5;border-radius:8px;padding:3px;}
+.type-seg .ts{flex:1;text-align:center;padding:9px 0;border-radius:6px;font-size:14px;color:#666;cursor:pointer;transition:all .2s;}
+.type-seg .ts.active{background:#07C160;color:#fff;font-weight:600;box-shadow:0 1px 4px rgba(7,193,96,.3);}
+
+.form-item{margin-bottom:14px;}
+.form-item:last-child{margin-bottom:0;}
+.form-label{font-size:13px;color:#333;margin-bottom:6px;display:flex;align-items:center;gap:4px;}
+.form-label .req{color:#ff4d4f;}
+.form-input,select.form-input,textarea.form-input{width:100%;height:40px;border:1px solid #e5e5e5;border-radius:4px;padding:0 12px;font-size:14px;color:#333;background:#fff;outline:none;font-family:inherit;}
+select.form-input{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;}
+textarea.form-input{height:88px;padding:10px 12px;resize:none;line-height:1.6;}
+.form-input.error,select.form-input.error,textarea.form-input.error{border-color:#ff4d4f;}
+.form-row{display:flex;gap:10px;}
+.form-row .form-item{flex:1;}
+.error-tip{color:#ff4d4f;font-size:12px;margin-top:4px;display:none;}
+.error-tip.show{display:block;}
+.counter{font-size:11px;color:#bbb;text-align:right;margin-top:4px;}
+
+.img-grid{display:flex;gap:10px;flex-wrap:wrap;}
+.img-box{width:76px;height:76px;border-radius:6px;border:1px dashed #dcdcdc;background:#fafafa;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#bbb;font-size:11px;cursor:pointer;position:relative;overflow:hidden;}
+.img-box .plus{font-size:22px;line-height:1;margin-bottom:3px;color:#ccc;}
+.img-box.filled{border-style:solid;border-color:#e5e5e5;background:#f2f6f4;font-size:26px;color:#666;}
+.img-box .del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:11px;line-height:16px;text-align:center;}
+
+.tip-bar{display:flex;gap:6px;background:#fffbe6;border-radius:8px;padding:10px 12px;font-size:11px;color:#b8860b;line-height:1.6;margin-bottom:10px;}
+.tip-bar .ti{flex-shrink:0;}
+
+.bottom-bar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #f0f0f0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0));display:flex;gap:10px;z-index:30;}
+.btn{height:44px;border:none;border-radius:4px;font-size:15px;cursor:pointer;font-family:inherit;}
+.btn-ghost{background:#f5f5f5;color:#333;width:96px;}
+.btn-primary{background:#07C160;color:#fff;flex:1;}
+
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:70%;text-align:center;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" data-back-hard="1" href="home.html?tab=lostfound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">发布信息</div>
+  </div>
+
+  <div class="page-body">
+    <div class="card">
+      <div class="type-seg">
+        <div class="ts active" data-type="lost" onclick="switchType(this)">我丢了东西</div>
+        <div class="ts" data-type="found" onclick="switchType(this)">我捡到东西</div>
+      </div>
+    </div>
+
+    <div class="tip-bar"><span class="ti"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.5.4-.8 1-.8 1.6V17h-5.4v-1.5c0-.6-.3-1.2-.8-1.6A6 6 0 0 1 12 3z"/></svg></span><span>特征写细一点，贴纸、划痕、挂件都能帮上忙。贵重物品尽量当面看。</span></div>
+
+    <div class="card">
+      <div class="form-item">
+        <div class="form-label">物品名称<span class="req">*</span></div>
+        <input class="form-input" id="fName" maxlength="30" placeholder="如：AirPods Pro 白色耳机"/>
+        <div class="error-tip" id="errName">请填写物品名称</div>
+      </div>
+
+      <div class="form-item">
+        <div class="form-label">物品分类<span class="req">*</span></div>
+        <select class="form-input" id="fCat">
+          <option value="">请选择分类</option>
+          <option>证件</option>
+          <option>电子数码</option>
+          <option>生活用品</option>
+          <option>书本文具</option>
+          <option>贵重物品</option>
+          <option>其他</option>
+        </select>
+        <div class="error-tip" id="errCat">请选择物品分类</div>
+      </div>
+
+      <div class="form-item">
+        <div class="form-label">发生时间<span class="req">*</span></div>
+        <input class="form-input" id="fTime" type="datetime-local"/>
+        <div class="error-tip" id="errTime">请选择时间</div>
+      </div>
+
+      <div class="form-item">
+        <div class="form-label">地点<span class="req">*</span></div>
+        <div class="form-row">
+          <div class="form-item" style="margin-bottom:0;">
+            <select class="form-input" id="fArea">
+              <option value="">选择区域</option>
+              <option>图书馆</option>
+              <option>第一食堂</option>
+              <option>第二食堂</option>
+              <option>教A楼</option>
+              <option>教B楼</option>
+              <option>计算机楼</option>
+              <option>实验楼</option>
+              <option>体育馆</option>
+              <option>学生宿舍</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="form-item" style="margin-bottom:0;">
+            <input class="form-input" id="fDetail" placeholder="具体位置，如三楼自习区"/>
+          </div>
+        </div>
+        <div class="error-tip" id="errArea">请选择区域</div>
+      </div>
+
+      <div class="form-item">
+        <div class="form-label">特征描述<span class="req">*</span></div>
+        <textarea class="form-input" id="fDesc" maxlength="200" placeholder="颜色、品牌、外观特征、内部物品等，越详细越容易匹配" oninput="updateCounter()"></textarea>
+        <div class="counter"><span id="cnt">0</span>/200</div>
+        <div class="error-tip" id="errDesc">请填写特征描述（至少 5 个字）</div>
+      </div>
+
+      <div class="form-item">
+        <div class="form-label">物品图片</div>
+        <div class="img-grid" id="imgGrid">
+          <div class="img-box" onclick="addImage(this)"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 5v14M5 12h14"/></svg></span>添加图片</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="keepCard" style="display:none;">
+      <div class="form-item">
+        <div class="form-label">保管方式</div>
+        <select class="form-input" id="fKeep">
+          <option>随身携带，等待联系</option>
+          <option>已交至宿管/门卫</option>
+          <option>已交至学校服务台</option>
+          <option>已交至保卫处</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-item">
+        <div class="form-label">联系方式<span class="req">*</span></div>
+        <input class="form-input" id="fPhone" type="tel" maxlength="11" placeholder="请输入手机号"/>
+        <div class="error-tip" id="errPhone">请输入正确的 11 位手机号</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn btn-ghost" type="button" onclick="location.replace('home.html?tab=lostfound')">取消</button>
+    <button class="btn btn-primary" type="button" onclick="submitForm()">发布</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+var pubType='lost';
+
+function switchType(el){
+  pubType=el.getAttribute('data-type');
+  document.querySelectorAll('.type-seg .ts').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('keepCard').style.display=(pubType==='found')?'block':'none';
+}
+function updateCounter(){
+  document.getElementById('cnt').textContent=document.getElementById('fDesc').value.length;
+}
+function addImage(el){
+  if(el.classList.contains('filled')) return;
+  el.classList.add('filled');
+  el.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#07C160" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l1.5-2h9L18 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg><span class="del" onclick="removeImage(event,this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
+  var grid=document.getElementById('imgGrid');
+  var add=document.createElement('div');
+  add.className='img-box';
+  add.innerHTML='<span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 5v14M5 12h14"/></svg></span>添加图片';
+  add.onclick=function(){addImage(add);};
+  if(grid.querySelectorAll('.img-box').length<4) grid.appendChild(add);
+}
+function removeImage(e,el){
+  e.stopPropagation();
+  var box=el.parentNode;
+  box.remove();
+}
+function showErr(id,show){
+  var el=document.getElementById(id);
+  if(el) el.classList.toggle('show',show);
+}
+function markErr(inputId,show){
+  var el=document.getElementById(inputId);
+  if(el) el.classList.toggle('error',show);
+}
+function pad2(n){return n<10?'0'+n:''+n;}
+function fmtTime(v){
+  if(!v) return '';
+  var d=new Date(v);
+  if(isNaN(d.getTime())) return v;
+  return (d.getMonth()+1)+'月'+d.getDate()+'日 '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove('show');},1600);
+}
+
+function submitForm(){
+  var name=document.getElementById('fName').value.trim();
+  var cat=document.getElementById('fCat').value;
+  var time=document.getElementById('fTime').value;
+  var area=document.getElementById('fArea').value;
+  var detail=document.getElementById('fDetail').value.trim();
+  var desc=document.getElementById('fDesc').value.trim();
+  var phone=document.getElementById('fPhone').value.trim();
+  var ok=true;
+
+  if(!name){showErr('errName',true);markErr('fName',true);ok=false;}else{showErr('errName',false);markErr('fName',false);}
+  if(!cat){showErr('errCat',true);markErr('fCat',true);ok=false;}else{showErr('errCat',false);markErr('fCat',false);}
+  if(!time){showErr('errTime',true);markErr('fTime',true);ok=false;}else{showErr('errTime',false);markErr('fTime',false);}
+  if(!area){showErr('errArea',true);markErr('fArea',true);ok=false;}else{showErr('errArea',false);markErr('fArea',false);}
+  if(desc.length<5){showErr('errDesc',true);markErr('fDesc',true);ok=false;}else{showErr('errDesc',false);markErr('fDesc',false);}
+  if(!/^1\d{10}$/.test(phone)){showErr('errPhone',true);markErr('fPhone',true);ok=false;}else{showErr('errPhone',false);markErr('fPhone',false);}
+
+  if(!ok){toast('请完善必填信息');return;}
+
+  var iconMap={'证件':'card','电子数码':'phone','生活用品':'bottle','书本文具':'book','贵重物品':'wallet','其他':'empty'};
+  var item={
+    id:'u'+Date.now(),
+    type:pubType,
+    name:name,
+    cat:cat,
+    icon:iconMap[cat]||'empty',
+    place:area+(detail?(' '+detail):''),
+    time:fmtTime(time),
+    desc:desc,
+    user:'我',
+    phone:phone,
+    credit:100,
+    ago:'刚刚',
+    status:pubType==='lost'?'待匹配':'待认领',
+    keep:pubType==='found'?document.getElementById('fKeep').value:''
+  };
+  var arr=[];
+  try{arr=JSON.parse(localStorage.getItem('lf_items')||'[]');}catch(e){arr=[];}
+  arr.unshift(item);
+  localStorage.setItem('lf_items',JSON.stringify(arr));
+
+  toast('发布成功');
+  setTimeout(function(){location.replace('home.html?tab=lostfound');},700);
+}
+
+function fitPhone(){
+  var phone=document.querySelector('.phone');
+  if(!phone) return;
+  var pad=8;
+  var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+  if(!(s>0)||!isFinite(s)) s=1;
+  phone.style.zoom=String(s);
+}
+fitPhone();
+window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

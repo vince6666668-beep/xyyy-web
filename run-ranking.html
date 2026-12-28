@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>排行榜</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:78px;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.hero{background:#07C160;color:#fff;padding:14px 16px 16px;}
+.hero-label{font-size:12px;opacity:.88;line-height:1.5;}
+.hero-rank{font-size:36px;font-weight:700;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums;}
+.hero-rank small{font-size:13px;font-weight:400;opacity:.85;margin-left:4px;}
+.hero-tier{display:inline-flex;align-items:center;gap:5px;margin-top:9px;background:rgba(255,255,255,.18);border-radius:12px;padding:4px 10px;font-size:12px;line-height:1.5;max-width:100%;}
+.hero-stats{display:flex;gap:18px;margin-top:11px;font-size:12px;opacity:.95;flex-wrap:wrap;}
+.hero-stats b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
+.hero-period{margin-top:9px;font-size:11px;opacity:.82;line-height:1.5;}
+
+.filters{background:#fff;margin:10px 12px 0;border-radius:12px;padding:10px 12px 0;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.period-tabs{display:flex;background:#f5f7f6;border-radius:10px;padding:3px;gap:2px;}
+.ptab{flex:1;text-align:center;padding:7px 0;font-size:13px;color:#666;border-radius:8px;cursor:pointer;transition:all .15s;user-select:none;}
+.ptab.active{background:#07C160;color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(7,193,96,.25);}
+.scope-row{display:flex;align-items:center;gap:7px;margin-top:10px;padding-bottom:2px;overflow-x:auto;scrollbar-width:none;}
+.scope-row::-webkit-scrollbar{display:none;}
+.scope-chip{flex:0 0 auto;padding:5px 12px;border-radius:14px;background:#f5f5f5;color:#666;font-size:12px;line-height:1.5;cursor:pointer;white-space:nowrap;transition:all .15s;user-select:none;}
+.scope-chip.active{background:#e8f8ef;color:#07C160;font-weight:600;box-shadow:inset 0 0 0 1px rgba(7,193,96,.35);}
+.tabs{display:flex;margin-top:10px;border-top:.5px solid #f2f2f2;}
+.tab{flex:1;text-align:center;padding:10px 0 9px;font-size:13px;color:#666;position:relative;cursor:pointer;user-select:none;}
+.tab.active{color:#07C160;font-weight:600;}
+.tab.active::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:2px;background:#07C160;}
+.tab.disabled{color:#c7c7c7;cursor:not-allowed;}
+
+.period-note{font-size:11px;color:#8a938f;line-height:1.75;padding:9px 16px 0;}
+.period-note b{color:#5d6a63;font-weight:600;}
+
+.podium{background:#fff;border-radius:12px;margin:10px 12px 0;padding:16px 8px 14px;display:flex;align-items:flex-end;justify-content:center;gap:6px;}
+.pod{flex:1;max-width:104px;text-align:center;min-width:0;}
+.pod .pav-wrap{position:relative;display:inline-block;}
+.pod .pav{width:44px;height:44px;border-radius:50%;background:#e8f8ef;color:#07C160;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+.pod.first .pav{width:56px;height:56px;font-size:20px;background:#07C160;color:#fff;}
+.pod.me .pav{box-shadow:0 0 0 3px rgba(7,193,96,.22),0 2px 6px rgba(0,0,0,.08);}
+.pod.me .pname{color:#07C160;}
+.pod .pno{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.pod.first .pno{width:22px;height:22px;bottom:-7px;background:#e6a23c;}
+.pod.second .pno{background:#9aa7b3;}
+.pod.third .pno{background:#c08a5a;}
+.pod .pname{font-size:13px;color:#333;font-weight:600;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pod .pcls{font-size:10px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pod .pval{font-size:13px;color:#333;font-weight:700;margin-top:5px;white-space:nowrap;}
+.pod .pval small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+
+.list{background:#fff;margin:10px 12px 0;border-radius:12px;overflow:hidden;}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:.5px solid #f5f5f5;}
+.row:last-child{border-bottom:none;}
+.rank{width:26px;text-align:center;font-size:15px;font-weight:700;color:#999;font-style:italic;flex-shrink:0;}
+.rank.r1{color:#e6a23c;}
+.rank.r2{color:#9aa7b3;}
+.rank.r3{color:#c08a5a;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;background:#e8f8ef;color:#07C160;}
+.info{flex:1;min-width:0;}
+.name{font-size:14px;color:#333;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cls{font-size:11px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.val{font-size:14px;font-weight:600;color:#333;text-align:right;white-space:nowrap;}
+.val small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+.gap{text-align:center;font-size:11px;color:#bbb;padding:9px 0;background:#fafafa;border-bottom:.5px solid #f5f5f5;}
+.row.me{background:#f3fbf6;}
+.row.me .av{background:#07C160;color:#fff;}
+.row.me .name{color:#07C160;font-weight:600;}
+.row.me .rank{color:#07C160;font-style:normal;}
+.empty-tip{padding:12px 14px;font-size:12px;color:#999;line-height:1.7;background:#fafafa;text-align:center;}
+.note{font-size:11px;color:#999;line-height:1.75;padding:12px 16px 22px;}
+.note b{color:#666;}
+
+.my-bar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #f0f0f0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));display:flex;align-items:center;justify-content:space-between;z-index:20;box-shadow:0 -2px 10px rgba(0,0,0,.04);}
+.mb-l{display:flex;align-items:center;gap:10px;min-width:0;}
+.mb-rank{width:34px;height:34px;border-radius:50%;background:#07C160;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;font-style:italic;flex-shrink:0;}
+.mb-rank.none{background:#d9dedb;font-style:normal;font-size:12px;}
+.mb-t{font-size:13px;color:#333;font-weight:600;}
+.mb-s{font-size:10px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.mb-v{font-size:16px;color:#07C160;font-weight:700;white-space:nowrap;margin-left:8px;}
+.mb-v small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+.mb-v .unranked{font-size:12px;color:#999;font-weight:400;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="run-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">排行榜</div>
+  </div>
+  <div class="page-body">
+    <div class="hero">
+      <div class="hero-label">我的当前排名（<span id="heroScope">全校</span> · <span id="heroPeriod">学期榜</span> · 共 <span id="totalPeople">486</span> 人参与）</div>
+      <div class="hero-rank"><span id="myRank">#37</span><small id="rankPct"> / 486 人</small></div>
+      <div class="hero-tier" id="myTier"></div>
+      <div class="hero-stats">
+        <span><b id="hKm">46.80</b> km</span>
+        <span><b id="hDays">9</b> 天</span>
+        <span><b id="hRate">90</b>% 集体跑完成率</span>
+      </div>
+      <div class="hero-period" id="heroPeriodRange"></div>
+    </div>
+
+    <div class="filters">
+      <div class="period-tabs" id="periodTabs">
+        <div class="ptab" data-p="day">日榜</div>
+        <div class="ptab" data-p="week">周榜</div>
+        <div class="ptab" data-p="month">月榜</div>
+        <div class="ptab active" data-p="term">学期榜</div>
+      </div>
+      <div class="scope-row" id="scopeRow">
+        <span class="scope-chip active" data-s="all">全校</span>
+        <span class="scope-chip" data-s="college">学院</span>
+        <span class="scope-chip" data-s="grade">年级</span>
+        <span class="scope-chip" data-s="class">班级</span>
+      </div>
+      <div class="tabs" id="metricTabs">
+        <div class="tab active" data-k="km">总里程</div>
+        <div class="tab" data-k="days">坚持天数</div>
+        <div class="tab" data-k="rate">完成率</div>
+      </div>
+    </div>
+
+    <div class="period-note" id="periodNote"></div>
+    <div class="podium" id="podium"></div>
+    <div class="list" id="list"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="my-bar">
+    <div class="mb-l">
+      <span class="mb-rank" id="mbRank">37</span>
+      <div style="min-width:0;">
+        <div class="mb-t">我的排名</div>
+        <div class="mb-s" id="mbSub">25软件技术2班 · 全校</div>
+      </div>
+    </div>
+    <div class="mb-v" id="mbVal">46.80<small>km</small></div>
+  </div>
+</div>
+<script src="assets/run.js"></script>
+<script>
+var period='term', scope='all', metric='km';
+var METRIC_NAME={km:'总里程',days:'坚持天数',rate:'完成率'};
+function fmtVal(v,k){
+  if(k==='km') return Number(v||0).toFixed(2)+'<small>km</small>';
+  if(k==='days') return Math.round(v||0)+'<small>天</small>';
+  return Math.round(v||0)+'<small>%</small>';
+}
+function fmtPlain(v,k){
+  if(k==='km') return Number(v||0).toFixed(2);
+  if(k==='days') return String(Math.round(v||0));
+  return String(Math.round(v||0));
+}
+function nowHM(){
+  var d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function tierHtml(t){
+  return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/></svg>'+
+    (t?('当前预计：'+t.name+'（'+t.range+'）'):'当前未进入奖励档位');
+}
+function podHtml(c, idx){
+  var cls=idx===0?'first':(idx===1?'second':'third');
+  if(c.isMe) cls+=' me';
+  return '<div class="pod '+cls+'">'+
+    '<span class="pav-wrap"><span class="pav">'+c.name.charAt(0)+'</span><span class="pno">'+(c.rank||(idx+1))+'</span></span>'+
+    '<div class="pname">'+c.name+'</div><div class="pcls">'+c.cls+'</div>'+
+    '<div class="pval">'+fmtVal(c[metric],metric)+'</div>'+
+  '</div>';
+}
+function rowHtml(c){
+  var rank=c.rank;
+  var rankCls=rank===1?'r1':(rank===2?'r2':(rank===3?'r3':''));
+  return '<div class="row'+(c.isMe?' me':'')+'">'+
+    '<span class="rank '+rankCls+'">'+rank+'</span>'+
+    '<span class="av">'+c.name.charAt(0)+'</span>'+
+    '<div class="info"><div class="name">'+c.name+(c.isMe?'（我）':'')+'</div><div class="cls">'+c.cls+'</div></div>'+
+    '<span class="val">'+fmtVal(c[metric],metric)+'</span>'+
+  '</div>';
+}
+function render(){
+  var b=runPeriodBoard(period,metric,scope);
+  var meta=b.meta, sm=b.scopeMeta, my=b.my, list=b.list;
+  document.getElementById('heroScope').textContent=sm.name;
+  document.getElementById('heroPeriod').textContent=meta.name;
+  document.getElementById('totalPeople').textContent=b.total;
+  var rankEl=document.getElementById('myRank'), pctEl=document.getElementById('rankPct');
+  if(my.ranked){
+    rankEl.textContent='#'+my.rank;
+    pctEl.textContent=' / '+b.total+' 人';
+    if(period==='day'){
+      document.getElementById('myTier').innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/></svg>日榜第 '+my.rank+' 名 · 前 3 名可获日冠军勋章';
+    }else{
+      document.getElementById('myTier').innerHTML=tierHtml(my.tier);
+    }
+  }else{
+    rankEl.textContent='未上榜';
+    pctEl.textContent='';
+    document.getElementById('myTier').innerHTML=tierHtml(null).replace('当前未进入奖励档位',(period==='day'?'今日还没有有效跑步，去跑一次即可上榜':'本周还没有有效跑步，去跑一次即可上榜'));
+  }
+  document.getElementById('hKm').textContent=Number(my.km||0).toFixed(2);
+  document.getElementById('hDays').textContent=Math.round(my.days||0);
+  document.getElementById('hRate').textContent=Math.round(my.rate||0);
+  document.getElementById('heroPeriodRange').textContent='统计周期：'+meta.range+' · '+meta.note;
+  document.getElementById('periodNote').innerHTML='统计周期：<b>'+meta.range+'</b> · '+meta.note+'<br/>当前范围：<b>'+sm.name+'</b> · 排序指标：<b>'+METRIC_NAME[metric]+'</b>'+(metric==='rate'?'（仅统计集体跑）':'');
+
+  document.querySelectorAll('.ptab').forEach(function(el){
+    el.classList.toggle('active',el.getAttribute('data-p')===period);
+  });
+  document.querySelectorAll('.scope-chip').forEach(function(el){
+    el.classList.toggle('active',el.getAttribute('data-s')===scope);
+  });
+  document.querySelectorAll('#metricTabs .tab').forEach(function(el){
+    var k=el.getAttribute('data-k');
+    var dis=(period==='day'&&k!=='km');
+    el.classList.toggle('active',k===metric);
+    el.classList.toggle('disabled',dis);
+    el.title=dis?'日榜仅按当日有效里程排序':'';
+  });
+
+  var top=list.slice(0,3);
+  document.getElementById('podium').innerHTML=[top[1],top[0],top[2]].filter(Boolean).map(function(c,i){
+    var realIdx=c===top[0]?0:(c===top[1]?1:2);
+    return podHtml(c,realIdx);
+  }).join('');
+
+  var rows=list.slice(3,10);
+  var html=rows.map(rowHtml).join('');
+  var meRow=null;
+  for(var i=0;i<list.length;i++) if(list[i].isMe) meRow=list[i];
+  if(meRow && meRow.rank>10){
+    if(meRow.rank>11) html+='<div class="gap">··· 第 11 – '+(meRow.rank-1)+' 名 ···</div>';
+    html+=rowHtml(meRow);
+  }
+  if(!meRow) html+='<div class="empty-tip">'+(period==='day'?'今日还没有有效跑步记录':'本周还没有有效跑步记录')+'，完成一次跑步后即可出现在榜单中</div>';
+  document.getElementById('list').innerHTML=html;
+
+  var rankTip=period==='day'?'日榜仅按当日有效里程排序（坚持天数、完成率仅作展示）；':(metric==='rate'?'完成率只用集体跑的有效记录计算；':'排序：'+METRIC_NAME[metric]+' → 坚持天数 → 最后有效记录时间 → 学号；');
+  document.getElementById('note').innerHTML='<b>口径说明：</b>只统计有效记录（补卡计入）；'+rankTip+
+    '并列同名次，下一名按占位顺延；奖励按参与人数百分比分档：前 10% 运动之星、10%–15% 坚持之星、15%–30% 夜跑达人。统计截至 '+nowHM()+'。';
+
+  var mbRank=document.getElementById('mbRank');
+  mbRank.textContent=my.ranked?my.rank:'—';
+  mbRank.classList.toggle('none',!my.ranked);
+  document.getElementById('mbSub').textContent=RUN_CFG.me.cls+' · '+sm.name+' · '+meta.name;
+  document.getElementById('mbVal').innerHTML=my.ranked?fmtVal(my[metric],metric):'<span class="unranked">未上榜</span>';
+}
+document.querySelectorAll('.ptab').forEach(function(el){
+  el.addEventListener('click',function(){
+    period=el.getAttribute('data-p');
+    if(period==='day') metric='km';
+    render();
+  });
+});
+document.querySelectorAll('.scope-chip').forEach(function(el){
+  el.addEventListener('click',function(){
+    scope=el.getAttribute('data-s');
+    render();
+  });
+});
+document.querySelectorAll('#metricTabs .tab').forEach(function(el){
+  el.addEventListener('click',function(){
+    var k=el.getAttribute('data-k');
+    if(period==='day'&&k!=='km') return;
+    metric=k;
+    render();
+  });
+});
+render();
+</script>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

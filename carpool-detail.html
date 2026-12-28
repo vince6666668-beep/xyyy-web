@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>拼车详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:12px 15px 80px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.hero{background:#fff;border-radius:8px;padding:20px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.dest-big{font-size:22px;font-weight:700;color:#333;margin-bottom:12px;}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;}
+.price{font-size:24px;font-weight:700;color:#ff6b6b;}
+.price span{font-size:13px;color:#999;font-weight:400;}
+.seats-badge{background:#fff7e6;color:#fa8c16;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;}
+.seats-badge.full{background:#f5f5f5;color:#999;}
+.card{background:#fff;border-radius:8px;padding:0 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.row{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 0;border-bottom:0.5px solid #e5e5e5;font-size:14px;}
+.row:last-child{border-bottom:none;}
+.row .k{color:#666;flex-shrink:0;width:80px;}
+.row .v{color:#333;text-align:right;flex:1;}
+.safety{background:#fff7e6;border:0.5px solid #ffd591;border-radius:8px;padding:12px 14px;font-size:13px;color:#ad6800;line-height:1.6;margin-bottom:10px;}
+.safety-title{font-weight:600;margin-bottom:4px;color:#d46b08;}
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;border-top:1px solid #e5e5e5;}
+.btn{width:100%;height:44px;border:none;border-radius:4px;font-size:14px;cursor:pointer;font-family:inherit;}
+.btn-primary{background:#07C160;color:#fff;}
+.btn-disabled{background:#e5e5e5;color:#999;pointer-events:none;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="home.html?tab=carpool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">拼车详情</div>
+  </div>
+  <div class="page-body">
+    <div class="hero">
+      <div class="dest-big" id="destinationLocation">地铁A站</div>
+      <div class="hero-meta">
+        <div class="price">¥<span id="pricePerSeat">15</span> <span>/座</span></div>
+        <div class="seats-badge" id="seatsBadge">剩余座位 3</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="k">出发地</span><span class="v" id="departureLocation">华南商贸职业学院</span></div>
+      <div class="row"><span class="k">出发时间</span><span class="v" id="departureTime">2026-12-20 18:00</span></div>
+      <div class="row"><span class="k">集合地点</span><span class="v" id="meetingPoint">学校南门快递柜旁</span></div>
+      <div class="row"><span class="k">总座位数</span><span class="v" id="totalSeatsText">4</span></div>
+      <div class="row"><span class="k">已拼人数</span><span class="v" id="occupiedSeatsText">1</span></div>
+      <div class="row"><span class="k">发起人</span><span class="v" id="publisherName">王同学</span></div>
+      <div class="row"><span class="k">订单号</span><span class="v" id="orderNo">CP20261220001</span></div>
+    </div>
+    <div class="safety">
+      <div class="safety-title">安全提示</div>
+      上车前对一下车牌和司机；晚上尽量结伴；别提前私下转账。有异常直接取消订单。
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn btn-primary" id="joinBtn" type="button" onclick="joinCarpool()">参与拼车</button>
+  </div>
+</div>
+<script>
+var ORDERS={
+  CP001:{destinationLocation:'地铁A站',pricePerSeat:15,departureTime:'2026-12-20 18:00',meetingPoint:'学校南门快递柜旁',availableSeats:3,totalSeats:4,publisherName:'王同学',orderNo:'CP20261220001'},
+  CP002:{destinationLocation:'地铁B站',pricePerSeat:12,departureTime:'2026-12-20 20:30',meetingPoint:'宿舍东门门卫室',availableSeats:0,totalSeats:3,publisherName:'李同学',orderNo:'CP20261220002'},
+  CP003:{destinationLocation:'近代广场',pricePerSeat:18,departureTime:'2026-12-21 09:00',meetingPoint:'图书馆一楼大厅',availableSeats:2,totalSeats:4,publisherName:'张同学',orderNo:'CP20261221003'},
+  CP004:{destinationLocation:'地铁A站',pricePerSeat:10,departureTime:'2026-12-21 14:00',meetingPoint:'食堂西门',availableSeats:1,totalSeats:4,publisherName:'赵同学',orderNo:'CP20261221004'},
+  CP005:{destinationLocation:'虹桥火车站',pricePerSeat:25,departureTime:'2026-12-22 06:30',meetingPoint:'学校北门',availableSeats:2,totalSeats:4,publisherName:'陈同学',orderNo:'CP20261222005'},
+  CP006:{destinationLocation:'近代广场',pricePerSeat:8,departureTime:'2026-12-20 21:00',meetingPoint:'体育馆南侧',availableSeats:0,totalSeats:3,publisherName:'周同学',orderNo:'CP20261220006'}
+};
+var q=new URLSearchParams(location.search||'');
+var orderId=q.get('orderId')||'CP001';
+var data=ORDERS[orderId]||ORDERS.CP001;
+var availableSeats=data.availableSeats;
+var totalSeats=data.totalSeats;
+var occupiedSeats=totalSeats-availableSeats;
+
+(function(){
+  var from=q.get('from')||'home';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  back.setAttribute('href', from==='list'?'carpool-list.html':'home.html?tab=carpool');
+})();
+
+document.getElementById('destinationLocation').textContent=data.destinationLocation;
+document.getElementById('pricePerSeat').textContent=data.pricePerSeat;
+document.getElementById('departureTime').textContent=data.departureTime;
+document.getElementById('meetingPoint').textContent=data.meetingPoint;
+document.getElementById('publisherName').textContent=data.publisherName;
+document.getElementById('orderNo').textContent=data.orderNo;
+
+function sync(){
+  var badge=document.getElementById('seatsBadge');
+  var btn=document.getElementById('joinBtn');
+  document.getElementById('occupiedSeatsText').textContent=occupiedSeats;
+  document.getElementById('totalSeatsText').textContent=totalSeats;
+  if(availableSeats<=0){
+    badge.textContent='剩余座位 0';
+    badge.classList.add('full');
+    btn.textContent='座位已满';
+    btn.className='btn btn-disabled';
+    btn.disabled=true;
+  }else{
+    badge.textContent='剩余座位 '+availableSeats;
+    badge.classList.remove('full');
+    btn.textContent='参与拼车';
+    btn.className='btn btn-primary';
+    btn.disabled=false;
+  }
+}
+function joinCarpool(){
+  if(availableSeats<=0) return;
+  location.href='pay.html?amount=15.00&title='+encodeURIComponent('校园拼车座位')+'&order=CP001';
+}
+sync();
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>选手详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;z-index:2;}
+.nav-title{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#fff;pointer-events:none;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:12px 15px 100px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.hero{background:#fff;border-radius:8px;padding:20px 15px;margin-bottom:10px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.avatar{width:72px;height:72px;border-radius:12px;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 12px;}
+.name{font-size:20px;font-weight:700;color:#333;}
+.college{font-size:13px;color:#999;margin-top:6px;}
+.stats{display:flex;justify-content:center;gap:28px;margin-top:16px;padding-top:14px;border-top:0.5px solid #e5e5e5;}
+.stat-n{font-size:18px;font-weight:700;color:#fa5151;}
+.stat-n.rank{color:#07C160;}
+.stat-l{font-size:12px;color:#999;margin-top:2px;}
+
+.card{background:#fff;border-radius:8px;padding:14px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.card-title{font-size:15px;font-weight:600;color:#333;margin-bottom:8px;}
+.desc{font-size:14px;color:#333;line-height:1.7;}
+.act-link{font-size:13px;color:#07C160;text-decoration:none;}
+
+.safety{background:#fff7e6;border:0.5px solid #ffd591;border-radius:8px;padding:12px 14px;font-size:13px;color:#ad6800;line-height:1.6;margin-bottom:10px;}
+.safety-title{font-weight:600;margin-bottom:4px;color:#d46b08;}
+
+.guide{background:#fff;border-radius:8px;padding:14px 15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.guide-title{font-size:14px;font-weight:600;color:#333;margin-bottom:10px;}
+.guide-row{display:flex;gap:8px;}
+.guide-row a{flex:1;text-align:center;padding:10px 0;background:#f5f5f5;border-radius:6px;font-size:13px;color:#333;text-decoration:none;}
+
+.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.75);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;z-index:50;display:none;white-space:nowrap;}
+.toast.show{display:block;}
+
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;border-top:1px solid #e5e5e5;display:flex;gap:10px;}
+.btn{height:44px;border:none;border-radius:4px;font-size:14px;cursor:pointer;font-family:inherit;}
+.btn-ghost{flex:0 0 110px;background:#f5f5f5;color:#333;}
+.btn-primary{flex:1;background:#07C160;color:#fff;}
+.btn-disabled{background:#e5e5e5;color:#999;pointer-events:none;}
+
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="vote-detail.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">选手详情</div>
+  </div>
+  <div class="page-body">
+    <div class="hero">
+      <div class="avatar" id="avatar">创</div>
+      <div class="name" id="name">创客联盟</div>
+      <div class="college" id="college">计算机学院</div>
+      <div class="stats">
+        <div><div class="stat-n" id="votes">3280</div><div class="stat-l">当前票数</div></div>
+        <div><div class="stat-n rank" id="rank">第 1 名</div><div class="stat-l">实时排名</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">选手介绍</div>
+      <div class="desc" id="desc">专注校园科创与竞赛辅导，本学年组织挑战杯工作坊 12 场，服务同学 800+。请为创客联盟投上宝贵一票！</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">所属活动</div>
+      <a class="act-link" id="actLink" href="vote-detail.html">2026 校园十佳社团评选<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px"><path d="M9 5l7 7-7 7"/></svg></a>
+    </div>
+
+    <div class="safety">
+      <div class="safety-title">投票须知</div>
+      每天 3 票，投出去不能改；刷票会被清空。
+    </div>
+
+    <div class="guide" id="guide" style="display:none;">
+      <div class="guide-title">投票成功</div>
+      <div class="guide-row">
+        <a id="guideBackAct" href="vote-detail.html">继续投票</a>
+        <a href="home.html?tab=team">组团</a>
+        <a href="home.html?tab=secondhand">二手</a>
+        <a href="home.html?tab=pickup">取件</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn btn-ghost" type="button" onclick="alert('生成拉票卡片分享到微信（原型）')">拉票分享</button>
+    <button class="btn btn-primary" id="voteBtn" type="button" onclick="doVote()">投票</button>
+  </div>
+  <div class="toast" id="toast">投票成功</div>
+</div>
+<script>
+var CANDS={
+  C1:{name:'创客联盟',college:'计算机学院',avatar:'创',votes:3280,rank:1,aid:'V1',actTitle:'2026 校园十佳社团评选',desc:'专注校园科创与竞赛辅导，本学年组织挑战杯工作坊 12 场，服务同学 800+。请为创客联盟投上宝贵一票！',ended:false},
+  C2:{name:'青年志愿者协会',college:'经管学院',avatar:'志',votes:2910,rank:2,aid:'V1',actTitle:'2026 校园十佳社团评选',desc:'长期扎根志愿公益，累计服务时长超 5000 小时。',ended:false},
+  C3:{name:'英语角社团',college:'外国语学院',avatar:'英',votes:2460,rank:3,aid:'V1',actTitle:'2026 校园十佳社团评选',desc:'每周英语角、外教沙龙，帮助同学自信开口说英语。',ended:false},
+  C6:{name:'北苑 3 栋 502',college:'计算机学院',avatar:'5',votes:980,rank:1,aid:'V2',actTitle:'最美宿舍风采展 · 人气赛',desc:'整洁温馨，绿植与收纳分区满分，欢迎来参观打卡。',ended:false},
+  C9:{name:'周同学',college:'计算机学院',avatar:'周',votes:5200,rank:1,aid:'V4',actTitle:'超级新生代言人海选',desc:'最终冠军选手。',ended:true},
+  C11:{name:'志愿先锋队',college:'计算机学院',avatar:'志',votes:1120,rank:1,aid:'V3',actTitle:'院级青年志愿者风采投票',desc:'长期服务社区与校园公益。',ended:false},
+  C14:{name:'三食堂麻辣香锅',college:'经管学院',avatar:'麻',votes:4100,rank:1,aid:'V5',actTitle:'食堂窗口人气榜',desc:'人气窗口，已结束评选。',ended:true}
+};
+
+var q=new URLSearchParams(location.search||'');
+var cid=q.get('cid')||'C1';
+var aid=q.get('aid')||'';
+var afrom=q.get('afrom')||'home';
+var data=CANDS[cid]||CANDS.C1;
+if(aid) data.aid=aid;
+var remain=data.ended?0:3;
+
+(function(){
+  var from=q.get('from')||'detail';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  if(from==='home') back.setAttribute('href','home.html?tab=activity');
+  else back.setAttribute('href','vote-detail.html?from='+encodeURIComponent(afrom)+'&id='+data.aid);
+})();
+
+document.getElementById('avatar').textContent=data.avatar;
+document.getElementById('name').textContent=data.name;
+document.getElementById('college').textContent=data.college;
+document.getElementById('votes').textContent=data.votes;
+document.getElementById('rank').textContent='第 '+data.rank+' 名';
+document.getElementById('desc').textContent=data.desc;
+document.getElementById('actLink').innerHTML=data.actTitle+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px"><path d="M9 5l7 7-7 7"/></svg>';
+document.getElementById('actLink').href='vote-detail.html?from='+encodeURIComponent(afrom)+'&id='+data.aid;
+document.getElementById('guideBackAct').href='vote-detail.html?from='+encodeURIComponent(afrom)+'&id='+data.aid;
+
+function updateBtn(){
+  var btn=document.getElementById('voteBtn');
+  if(data.ended){
+    btn.textContent='活动已结束';
+    btn.className='btn btn-primary btn-disabled';
+  }else if(remain<=0){
+    btn.textContent='今日票数已用完';
+    btn.className='btn btn-primary btn-disabled';
+  }else{
+    btn.textContent='投票（剩 '+remain+' 票）';
+    btn.className='btn btn-primary';
+  }
+}
+updateBtn();
+
+function doVote(){
+  if(data.ended||remain<=0) return;
+  remain-=1;
+  data.votes+=1;
+  document.getElementById('votes').textContent=data.votes;
+  updateBtn();
+  var t=document.getElementById('toast');
+  t.textContent='投票成功，今日剩余 '+remain+' 票';
+  t.classList.add('show');
+  document.getElementById('guide').style.display='block';
+  setTimeout(function(){t.classList.remove('show');},1600);
+}
+
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

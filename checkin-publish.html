@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>发布签到</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;color:#fff;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:10px 10px 120px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+/* ===== 表单卡片 ===== */
+.form-item{background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;}
+.label{display:block;font-size:14px;color:#666;margin-bottom:8px;}
+.input{width:100%;height:40px;border:1px solid #e0e0e0;border-radius:4px;padding:0 10px;font-size:14px;color:#333;background:#fafafa;box-sizing:border-box;outline:none;}
+.char-count{margin-top:4px;text-align:right;font-size:12px;color:#999;}
+
+/* ===== 时间选择行 ===== */
+.picker-row{display:flex;align-items:center;justify-content:space-between;height:40px;font-size:14px;color:#333;cursor:pointer;}
+.picker-row.k{font-size:14px;color:#666;}
+.picker-row .v{color:#333;}
+.picker-row .arrow{margin-left:6px;font-size:14px;color:#c8c8c8;}
+.picker-row-line{border-top:0.5px solid #f5f5f5;margin:8px 0;}
+
+.hint{margin-top:8px;font-size:12px;color:#999;}
+
+/* ===== 地点 ===== */
+.place-search{display:flex;align-items:center;gap:8px;}
+.place-search-btn{flex:none;width:60px;height:40px;line-height:40px;font-size:14px;color:#07C160;border:1px solid #07C160;border-radius:4px;background:#f0fdf4;text-align:center;cursor:pointer;}
+.map-pick{display:flex;align-items:center;justify-content:center;height:40px;margin-top:8px;font-size:13px;color:#07C160;border:1px dashed #b7e4c9;border-radius:4px;background:#f7fdf9;cursor:pointer;}
+.map-pick .map-ic{margin-right:5px;}
+
+/* ===== 开关 ===== */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.switch-text{flex:1;min-width:0;}
+.switch-row .t{font-size:14px;color:#333;}
+.switch-row .d{margin-top:2px;font-size:11px;line-height:1.5;color:#999;}
+.switch{width:44px;height:24px;border-radius:12px;background:#e5e5e5;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .2s;}
+.switch.on{background:#07C160;}
+.switch.on::after{left:22px;}
+
+/* ===== 半径 chips ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.chip{padding:5px 12px;font-size:12px;color:#333;background:#fafafa;border:1px solid #e0e0e0;border-radius:16px;cursor:pointer;}
+.chip.on{color:#07C160;background:#f0fdf4;border-color:#07C160;}
+
+.tip{margin-top:8px;padding:0 2px;font-size:11px;line-height:1.6;color:#999;}
+
+/* ===== 底部按钮 ===== */
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.05);}
+.submit-btn{width:100%;height:48px;background:#07C160;color:#fff;border:none;border-radius:4px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;}
+.submit-btn:active{background:#05a850;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="checkin-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">发布签到</div>
+    <div style="width:32px;"></div>
+  </div>
+  <div class="page-body">
+
+    <!-- 活动标题 -->
+    <div class="form-item">
+      <label class="label">活动标题</label>
+      <input class="input" placeholder="如：秋季校园招聘会签到" maxlength="100" value=""/>
+      <div class="char-count">0/100</div>
+    </div>
+
+    <!-- 签到时间 -->
+    <div class="form-item">
+      <label class="label">签到时间</label>
+      <div class="picker-row" onclick="alert('请选择开始时间')">
+        <span class="k">开始时间</span>
+        <div style="display:flex;align-items:center;"><span class="v">11-30 11:00</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span></div>
+      </div>
+      <div class="picker-row-line"></div>
+      <div class="picker-row" onclick="alert('请选择结束时间')">
+        <span class="k">结束时间</span>
+        <div style="display:flex;align-items:center;"><span class="v">11-30 13:00</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span></div>
+      </div>
+      <div class="hint">活动时长不能超过 7 天</div>
+    </div>
+
+    <!-- 签到地点 -->
+    <div class="form-item">
+      <label class="label">签到地点</label>
+      <div class="place-search">
+        <input class="input" placeholder="搜索场地名称，如：大学生活动中心" style="margin:0;" value=""/>
+        <div class="place-search-btn" onclick="alert('搜索场地')">搜索</div>
+      </div>
+      <div class="map-pick" onclick="alert('在地图上选点')">
+        <span class="map-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px;"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>在地图上选点
+      </div>
+      <input class="input" placeholder="地点名称，如：XX 教学楼 302 教室" style="margin-top:8px;" value=""/>
+      <div class="hint">名称可自定义为具体教室；搜不到可在地图上手动选点</div>
+    </div>
+
+    <!-- 开启定位签到 -->
+    <div class="form-item">
+      <div class="switch-row">
+        <div class="switch-text">
+          <div class="t">开启定位签到</div>
+          <div class="d">参与人须在签到地点半径内</div>
+        </div>
+        <div class="switch on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="chips">
+        <div class="chip" onclick="document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">100m</div>
+        <div class="chip on" onclick="document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">200m</div>
+        <div class="chip" onclick="document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">500m</div>
+        <div class="chip" onclick="document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">1000m</div>
+        <div class="chip" onclick="document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">自定义</div>
+      </div>
+    </div>
+
+    <!-- 开启校验登录 -->
+    <div class="form-item">
+      <div class="switch-row">
+        <div class="switch-text">
+          <div class="t">开启校验登录</div>
+          <div class="d">参与人须登录平台账号后签到</div>
+        </div>
+        <div class="switch on" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+
+    <!-- 开启签退 -->
+    <div class="form-item">
+      <div class="switch-row">
+        <div class="switch-text">
+          <div class="t">开启签退</div>
+          <div class="d">签到成功后可在活动结束前签退</div>
+        </div>
+        <div class="switch" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+
+    <div class="tip">两个校验都不开时，签到页会自动要求填写姓名。</div>
+
+  </div>
+
+  <div class="footer">
+    <button class="submit-btn" onclick="alert('发布签到成功');window.location.replace('checkin-list.html')">发布并生成签到码</button>
+  </div>
+</div>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>公告详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;cursor:pointer;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;background:#f5f5f5;-webkit-overflow-scrolling:touch;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+/* 对照 pages/announcement/detail/detail.wxss */
+.announcement-detail-container{min-height:100%;background-color:#f5f5f5;}
+.announcement-content{background-color:#fff;padding:16px;}
+.header{margin-bottom:16px;}
+.title{font-size:18px;font-weight:bold;color:#333;line-height:1.5;margin-bottom:8px;}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.publish-time{font-size:12px;color:#999;}
+.t-divider{height:0;border:none;border-top:1px solid #e7e7e7;margin:0;}
+.content{padding:16px 0;}
+.content-text{font-size:15px;color:#333;line-height:1.8;white-space:pre-wrap;word-break:break-all;display:block;}
+.image-section{margin-top:16px;}
+.image-wrapper{margin-bottom:12px;border-radius:8px;overflow:hidden;background-color:#f5f5f5;}
+.image-wrapper:last-child{margin-bottom:0;}
+.announcement-image{width:100%;display:block;min-height:120px;background:#E8E8E8;color:#999;text-align:center;line-height:120px;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="announcement-center.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">公告详情</div>
+  </div>
+  <div class="page-body">
+    <div class="announcement-detail-container">
+      <div class="announcement-content">
+        <div class="header">
+          <div class="title">功能更新</div>
+          <div class="meta">
+            <span class="publish-time">2026-10-29 22:24</span>
+          </div>
+        </div>
+
+        <hr class="t-divider"/>
+
+        <div class="content">
+          <div class="content-text">本次更新内容如下：
+1.【我的页面】、【订单详情页】新增在线客服入口，如有问题可直接联系在线客服
+2.正式支持港澳学生使用本平台（由于隐私号码功能不支持港澳手机号拨出，只可以正常接听电话）
+3.问题反馈功能支持关联订单</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* 返回：按 from 还原入口页 */
+(function(){
+  var q=new URLSearchParams(location.search||'');
+  var from=q.get('from')||'center';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  var map={
+    'home':'home.html',
+    'official':'official-chat.html',
+    'center':'announcement-center.html',
+    'centerOfficial':'announcement-center.html?from=official'
+  };
+  if(map[from]) back.setAttribute('href', map[from]);
+})();
+
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>搜索</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}body{display:flex;align-items:center;justify-content:center}.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative}.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0}.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;flex-shrink:0}.search-box{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:0 12px;height:32px}.search-box input{flex:1;border:0;background:transparent;outline:none;font-size:13px;color:#333;font-family:inherit}.search-box input::placeholder{color:#bbb}.nav-btn{color:#fff;font-size:14px;text-decoration:none;padding:0 6px;white-space:nowrap}.page-body{flex:1;overflow-y:auto;padding:12px;scrollbar-width:none}.page-body::-webkit-scrollbar{display:none}.section{margin-bottom:16px}.sec-title{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#666;margin-bottom:8px}.sec-title .clear{color:#bbb;font-size:12px;cursor:pointer}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;color:#555;font-size:12px;padding:5px 12px;border-radius:14px;cursor:pointer}.chip.hot{color:#ff6b6b}.card-row{display:flex;gap:10px;background:#fff;border-radius:8px;padding:10px;text-decoration:none;color:inherit;margin-bottom:8px}.card-thumb{width:64px;height:64px;border-radius:6px;background:#f2f6f4;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}.card-thumb img{width:100%;height:100%;object-fit:cover}.card-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}.card-name{font-size:14px;color:#333;font-weight:600}.card-sub{font-size:11px;color:#999}.card-tag{font-size:10px;color:#07C160;background:#f0fdf4;display:inline-block;padding:1px 6px;border-radius:4px;align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="kw" type="text" placeholder="搜索二手、失物、旅游、活动" oninput="doSearch()" autofocus/>
+    </div>
+    <a class="nav-btn" href="javascript:history.back()">取消</a>
+  </div>
+  <div class="page-body">
+    <div id="defaultView">
+      <div class="section">
+        <div class="sec-title">搜索历史<span class="clear" onclick="clearHistory()">清空</span></div>
+        <div class="chips" id="historyChips"></div>
+      </div>
+      <div class="section">
+        <div class="sec-title">热门搜索</div>
+        <div class="chips" id="hotChips"></div>
+      </div>
+    </div>
+    <div id="resultView" style="display:none;">
+      <div id="resultList"></div>
+      <div id="resultEmpty" class="proto-empty" style="display:none;padding-top:60px;">
+        <div class="empty-ic"></div>
+        <div class="empty-t">未找到相关内容</div>
+        <div class="empty-s">换个关键词试试吧</div>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="assets/proto.css"/>
+<script src="assets/icons.js"></script>
+<script>
+var HOT=['二手自行车','校园卡','蓝牙耳机','失物招领','周边游','签到活动','四六级教材'];
+var HIST=JSON.parse(localStorage.getItem('search_history')||'[]');
+var DATA=[
+  {name:'九成新自行车',sub:'二手市场 · 北苑宿舍区',tag:'二手',img:'assets/img/market-bike.jpg',href:'secondhand-detail.html'},
+  {name:'《高等数学》教材第七版',sub:'二手市场 · 图书馆',tag:'二手',img:'assets/img/market-book.jpg',href:'secondhand-detail.html'},
+  {name:'校园卡（李某某）',sub:'失物招领 · 第二食堂',tag:'招领',img:'',href:'lostfound-detail.html?id=lf2'},
+  {name:'黑色长柄雨伞',sub:'失物招领 · 教A楼 301',tag:'寻物',img:'',href:'lostfound-detail.html?id=lf3'},
+  {name:'周边一日游 · 古镇线',sub:'旅游报名 · 本周六发团',tag:'旅游',img:'assets/img/tour-city.jpg',href:'tour-detail.html?id=T3'},
+  {name:'秋季校园招聘会签到',sub:'签到活动 · 大学生活动中心',tag:'签到',img:'',href:'checkin-detail.html'}
+];
+function emptyIcon(){return PROTO_ICONS.search.replace('stroke="currentColor"','stroke="#07C160"');}
+function renderHistory(){
+  var box=document.getElementById('historyChips');
+  if(!HIST.length){box.innerHTML='<span style="font-size:12px;color:#bbb;">暂无搜索历史</span>';return;}
+  box.innerHTML=HIST.map(function(h){return '<span class="chip" onclick="setKw(\''+h+'\')">'+h+'</span>';}).join('');
+}
+function renderHot(){document.getElementById('hotChips').innerHTML=HOT.map(function(h,i){return '<span class="chip '+(i<3?'hot':'')+'" onclick="setKw(\''+h+'\')">'+h+'</span>';}).join('');}
+function setKw(v){document.getElementById('kw').value=v;doSearch();}
+function clearHistory(){HIST=[];localStorage.setItem('search_history','[]');renderHistory();}
+function doSearch(){
+  var kw=document.getElementById('kw').value.trim();
+  document.querySelector('.empty-ic').innerHTML=emptyIcon();
+  if(!kw){document.getElementById('defaultView').style.display='block';document.getElementById('resultView').style.display='none';return;}
+  if(HIST.indexOf(kw)<0){HIST.unshift(kw);HIST=HIST.slice(0,8);localStorage.setItem('search_history',JSON.stringify(HIST));}
+  var list=DATA.filter(function(d){return (d.name+d.sub+d.tag).indexOf(kw)>-1;});
+  document.getElementById('defaultView').style.display='none';
+  document.getElementById('resultView').style.display='block';
+  var box=document.getElementById('resultList'),empty=document.getElementById('resultEmpty');
+  if(!list.length){box.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  box.innerHTML=list.map(function(d){
+    return '<a class="card-row" href="'+d.href+'">'+
+      '<div class="card-thumb">'+(d.img?'<img src="'+d.img+'" alt=""/>':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#07C160" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>')+'</div>'+
+      '<div class="card-main"><div class="card-name">'+d.name+'</div><div class="card-sub">'+d.sub+'</div><span class="card-tag">'+d.tag+'</span></div></a>';
+  }).join('');
+}
+renderHistory();renderHot();
+var q=new URLSearchParams(location.search).get('kw');if(q){document.getElementById('kw').value=q;doSearch();}
+</script>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

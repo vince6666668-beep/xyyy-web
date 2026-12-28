@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>校园跑</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.nav-right{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#fff;text-decoration:none;}
+.page-body{flex:1;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:84px;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.hero{position:relative;background:#07C160;color:#fff;padding:14px 16px 40px;overflow:hidden;}
+.hero-deco{position:absolute;right:-46px;top:-66px;width:240px;height:240px;opacity:.14;pointer-events:none;}
+.hero-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.88;position:relative;z-index:1;}
+.hero-title{font-size:23px;font-weight:700;margin-top:10px;letter-spacing:.5px;position:relative;z-index:1;}
+.hero-sub{font-size:12px;opacity:.86;margin-top:5px;position:relative;z-index:1;}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1;}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:8px;padding:7px 10px;font-size:12px;}
+.pill svg{flex-shrink:0;}
+.pill.today.done{background:#fff;color:#07C160;font-weight:600;}
+.active-banner{display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;background:rgba(255,255,255,.2);border-radius:8px;padding:8px 10px;font-size:12px;position:relative;z-index:1;}
+.active-banner.show{display:flex;}
+.active-banner b{font-weight:700;}
+.active-banner a{color:#fff;text-decoration:underline;white-space:nowrap;cursor:pointer;}
+
+.card{background:#fff;border-radius:12px;margin:10px 12px 0;padding:14px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.card-title{font-size:15px;font-weight:600;color:#333;}
+.card-more{font-size:12px;color:#999;text-decoration:none;display:flex;align-items:center;gap:2px;}
+
+.stats-card{margin-top:-26px;position:relative;z-index:2;box-shadow:0 4px 16px rgba(0,0,0,.06);padding:16px 14px 14px;}
+.stats{display:flex;}
+.stat{flex:1;text-align:center;position:relative;}
+.stat+.stat::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:.5px;background:#f0f0f0;}
+.stat b{font-size:22px;color:#333;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;}
+.stat b small{font-size:11px;color:#999;font-weight:500;margin-left:1px;}
+.stat span{display:block;font-size:11px;color:#999;margin-top:5px;}
+.progress-row{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:.5px solid #f2f2f2;font-size:12px;color:#666;}
+.progress-row b{color:#333;font-weight:600;}
+.pbar{flex:1;height:6px;border-radius:3px;background:#eff3f0;overflow:hidden;}
+.pbar i{display:block;height:100%;border-radius:3px;background:#07C160;width:0;transition:width .4s;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 0;}
+.mini-card{display:block;background:#fff;border-radius:12px;padding:14px;text-decoration:none;color:inherit;}
+.mini-top{display:flex;align-items:center;justify-content:space-between;}
+.mini-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.mini-ic.green{background:#e8f8ef;color:#07C160;}
+.mini-ic.gold{background:#fff6e5;color:#e6a23c;}
+.mini-ic svg{width:19px;height:19px;}
+.mini-arrow{color:#ccc;display:flex;}
+.mini-main{font-size:16px;font-weight:700;color:#333;margin-top:10px;line-height:1.3;}
+.mini-sub{font-size:11px;color:#999;margin-top:4px;}
+
+.rec-list a{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:inherit;border-bottom:.5px solid #f2f2f2;}
+.rec-list a:first-child{padding-top:0;}
+.rec-list a:last-child{border-bottom:none;padding-bottom:0;}
+.rec-ic{width:36px;height:36px;border-radius:50%;background:#f0fdf4;color:#07C160;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rec-ic svg{width:18px;height:18px;}
+.rec-main{flex:1;min-width:0;}
+.rec-t{font-size:14px;color:#333;font-weight:500;}
+.rec-s{font-size:11px;color:#999;margin-top:3px;}
+.rec-r{text-align:right;flex-shrink:0;}
+.rec-r b{font-size:15px;color:#333;font-weight:700;}
+.rec-r small{display:block;font-size:10px;color:#999;margin-top:2px;}
+.rec-empty{text-align:center;font-size:12px;color:#bbb;padding:14px 0;}
+
+.rule-row{display:flex;gap:10px;padding:7px 0;font-size:12px;align-items:baseline;}
+.rule-row:last-child{padding-bottom:2px;}
+.rk{width:36px;color:#07C160;font-weight:600;flex-shrink:0;font-size:11px;background:#f0fdf4;border-radius:4px;padding:2px 0;text-align:center;}
+.rv{color:#555;line-height:1.6;flex:1;}
+
+.me-card{display:flex;align-items:center;gap:10px;margin:10px 12px 0;background:#fff;border-radius:12px;padding:12px 14px;}
+.me-av{width:38px;height:38px;border-radius:50%;background:#e8f8ef;color:#07C160;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
+.me-main{flex:1;min-width:0;}
+.me-name{font-size:14px;color:#333;font-weight:600;}
+.me-name span{font-size:11px;color:#999;font-weight:400;margin-left:4px;}
+.me-sub{font-size:11px;color:#999;margin-top:3px;}
+.me-tag{font-size:10px;color:#07C160;background:#e8f8ef;border-radius:9px;padding:2px 7px;flex-shrink:0;}
+
+.bottom-bar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #f0f0f0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));z-index:30;box-shadow:0 -2px 10px rgba(0,0,0,.04);}
+.mode-btns{display:flex;gap:10px;}
+.mode-btns.hide{display:none;}
+.mode-btn{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit;}
+.mode-btn b{font-size:15px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:6px;}
+.mode-btn b svg{width:14px;height:14px;}
+.mode-btn span{font-size:10px;opacity:.82;font-weight:400;}
+.mode-btn.group{background:#07C160;color:#fff;border:none;box-shadow:0 4px 12px rgba(7,193,96,.25);}
+.mode-btn.fun{background:#fff;color:#07C160;border:1.5px solid #07C160;}
+.mode-btn:active{opacity:.9;}
+.cont-bar{display:none;}
+.cont-bar.show{display:block;}
+.go-btn{width:100%;height:48px;border:none;border-radius:24px;background:#07C160;color:#fff;font-size:16px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;}
+.go-btn:active{opacity:.9;}
+
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:70%;text-align:center;line-height:1.6;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="home.html?tab=service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">校园跑</div>
+    <a class="nav-right" href="run-rules.html">规则</a>
+  </div>
+
+  <div class="page-body">
+    <div class="hero">
+      <svg class="hero-deco" viewBox="0 0 240 240" fill="none" stroke="#fff" stroke-width="9">
+        <circle cx="160" cy="80" r="44"/><circle cx="160" cy="80" r="78"/><circle cx="160" cy="80" r="112"/>
+      </svg>
+      <div class="hero-meta"><span id="termText"></span><span id="todayText"></span></div>
+      <div class="hero-title" id="runName"></div>
+      <div class="hero-sub">开始到结束实时记录轨迹，只算这段时间的成绩</div>
+      <div class="pills">
+        <span class="pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="periodState"></span>
+        </span>
+        <span class="pill today" id="todayPill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>
+          <span id="todayState">今日还未打卡</span>
+        </span>
+      </div>
+      <div class="active-banner" id="activeBanner">
+        <span>上次运动还没结束 · 已跑 <b id="actDist">0</b> 米</span>
+        <a onclick="abandon()">放弃本次</a>
+      </div>
+    </div>
+
+    <div class="card stats-card">
+      <div class="stats">
+        <div class="stat"><b id="stDist">46.80<small>km</small></b><span>累计公里</span></div>
+        <div class="stat"><b id="stDays">9<small>天</small></b><span>坚持天数</span></div>
+        <div class="stat"><b id="stRate">90<small>%</small></b><span>集体跑完成率</span></div>
+      </div>
+      <div class="progress-row">
+        <span>周期进度</span>
+        <div class="pbar"><i id="pbarFill"></i></div>
+        <span><b id="pDay">9</b> / <span id="pTotal">21</span> 天</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <a class="mini-card" href="run-cert.html">
+        <div class="mini-top">
+          <span class="mini-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/></svg></span>
+          <span class="mini-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+        <div class="mini-main" id="certTierName">运动之星</div>
+        <div class="mini-sub" id="certTierSub">预计证书 · 前 10%</div>
+      </a>
+      <a class="mini-card" href="run-ranking.html">
+        <div class="mini-top">
+          <span class="mini-ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V11M12 20V5M17 20v-6M4 20h16"/></svg></span>
+          <span class="mini-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span>
+        </div>
+        <div class="mini-main" id="rankMain">#37 / 486</div>
+        <div class="mini-sub">全校排名 · 查看榜单</div>
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">最近运动</span>
+        <a class="card-more" href="run-records.html">全部记录<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="rec-list" id="recentList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">夜跑规则</span>
+        <a class="card-more" href="run-rules.html">查看全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="rule-row"><span class="rk">时段</span><span class="rv">集体跑：周一至周四 18:00–22:00 夜跑时段；欢乐跑不限时段</span></div>
+      <div class="rule-row"><span class="rk">区域</span><span class="rv">集体跑需在操场 400m 跑道内；欢乐跑不限区域</span></div>
+      <div class="rule-row"><span class="rk">达标</span><span class="rv">单次 2 圈 800m 为达标，提前结束会提示是否达标</span></div>
+      <div class="rule-row"><span class="rk">奖励</span><span class="rv">按参赛人数百分比分档，不设固定及格线</span></div>
+    </div>
+
+    <div class="me-card">
+      <span class="me-av" id="meAv">刘</span>
+      <div class="me-main">
+        <div class="me-name" id="meName">刘同学<span>25软件技术2班</span></div>
+        <div class="me-sub" id="meSub">学号 **********88 · 138****6021</div>
+      </div>
+      <span class="me-tag">已实名</span>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="mode-btns" id="dualBar">
+      <button class="mode-btn group" type="button" onclick="goStart('group')">
+        <b><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg>集体跑</b>
+        <span>夜跑规则 · 计入完成率</span>
+      </button>
+      <button class="mode-btn fun" type="button" onclick="goStart('fun')">
+        <b><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg>欢乐跑</b>
+        <span>自由跑 · 只记里程</span>
+      </button>
+    </div>
+    <div class="cont-bar" id="contBar">
+      <button class="go-btn" type="button" onclick="goStart('')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span id="startBtnText">继续运动</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="assets/run.js"></script>
+<script>
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},1600);
+}
+function renderHead(){
+  var cfg=RUN_CFG, d=new Date();
+  document.getElementById('runName').textContent=cfg.name;
+  document.getElementById('termText').textContent=cfg.term+' · 共 '+cfg.days+' 天';
+  document.getElementById('todayText').textContent='今天 '+WEEK[d.getDay()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  var night=runIsNight(d);
+  document.getElementById('periodState').textContent=night
+    ? '当前为夜跑时段，集体跑需在操场内才计入完成率'
+    : '当前非夜跑时段，可选欢乐跑；集体跑本次不计完成率';
+  var done=runTodayDone();
+  document.getElementById('todayState').textContent=done?'今日已打卡':'今日还未打卡';
+  document.getElementById('todayPill').classList.toggle('done',done);
+  var st=runMyStats();
+  document.getElementById('stDist').innerHTML=runFmtDist(st.dist)+'<small>km</small>';
+  document.getElementById('stDays').innerHTML=st.days+'<small>天</small>';
+  document.getElementById('stRate').innerHTML=st.rate+'<small>%</small>';
+  document.getElementById('pDay').textContent=st.days;
+  document.getElementById('pTotal').textContent=cfg.days;
+  document.getElementById('pbarFill').style.width=Math.min(100,Math.round(st.days/cfg.days*100))+'%';
+  var t=runTierOf(st.rank,st.total);
+  document.getElementById('certTierName').textContent=t.tier?t.tier.name:'暂未入围';
+  document.getElementById('certTierSub').textContent=t.tier?('学期总评 · '+t.tier.range):'继续加油进入前 30%';
+  document.getElementById('rankMain').textContent='#'+st.rank+' / '+st.total;
+  document.getElementById('meAv').textContent=cfg.me.name.charAt(0);
+  document.getElementById('meName').innerHTML=cfg.me.name+'<span>'+cfg.me.cls+'</span>';
+  document.getElementById('meSub').textContent='学号 '+cfg.me.sid+' · '+cfg.me.phone;
+  renderRecent();
+}
+function renderRecent(){
+  var all=runAllRecords().slice(0,2);
+  var box=document.getElementById('recentList');
+  if(!all.length){box.innerHTML='<div class="rec-empty">还没有运动记录，开始第一次跑步吧</div>';return;}
+  box.innerHTML=all.map(function(r){
+    return '<a href="run-record-detail.html?id='+encodeURIComponent(r.id)+'">'+
+      '<span class="rec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="1.8"/><path d="M13.2 8.2l-2.9 4.6 3.1 2.1-2.4 6.6"/><path d="M10.3 12.8l-3.6 2M16 9.6l-1.6 4.2 4 2.6"/></svg></span>'+
+      '<div class="rec-main"><div class="rec-t">'+r.date+' '+r.week+' '+r.start+'</div><div class="rec-s">'+runFmtClock(r.dur)+' · 配速 '+runFmtPace(r.pace)+' · '+runLaps(r.dist)+' 圈 · '+runModeMeta(runModeOf(r)).name+'</div></div>'+
+      '<div class="rec-r"><b>'+runFmtDist(r.dist)+' km</b><small>'+(r.night?'操场':'不限区域')+'</small></div>'+
+    '</a>';
+  }).join('');
+}
+function renderActive(){
+  var a=runGetActive();
+  var dual=document.getElementById('dualBar'), cont=document.getElementById('contBar');
+  var txt=document.getElementById('startBtnText');
+  if(a){
+    document.getElementById('activeBanner').classList.add('show');
+    document.getElementById('actDist').textContent=Math.round(a.dist);
+    dual.classList.add('hide');
+    cont.classList.add('show');
+    txt.textContent='继续'+runModeMeta(window.runModeOf(a)).name+' · 已跑 '+Math.round(a.dist)+' 米';
+  }else{
+    document.getElementById('activeBanner').classList.remove('show');
+    dual.classList.remove('hide');
+    cont.classList.remove('show');
+  }
+}
+function goStart(mode){
+  if(runGetActive()){ location.href='run-track.html'; return; }
+  location.href='run-start.html?mode='+encodeURIComponent(mode||'group');
+}
+function abandon(){
+  runClearActive(); renderActive(); toast('已放弃上次未结束的运动');
+}
+renderHead(); renderActive();
+window.addEventListener('pageshow',function(){renderActive();renderHead();});
+</script>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

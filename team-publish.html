@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>发布组团</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.form-wrap{padding:15px 15px 80px;}
+.form-item{margin-bottom:14px;}
+.form-label{font-size:14px;color:#333;margin-bottom:6px;}
+.form-input,select.form-input,textarea.form-input{width:100%;height:40px;border:1px solid #e5e5e5;border-radius:4px;padding:0 12px;font-size:14px;color:#333;background:#fff;outline:none;font-family:inherit;}
+textarea.form-input{height:80px;padding:10px 12px;resize:none;}
+.form-input.error{border-color:#ff4d4f;}
+.error-tip{color:#ff4d4f;font-size:12px;margin-top:4px;display:none;}
+.error-tip.show{display:block;}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap;}
+.radio-item{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;background:#f5f5f5;border-radius:16px;font-size:13px;color:#666;cursor:pointer;}
+.radio-item input{accent-color:#07C160;}
+.hint{font-size:12px;color:#999;margin-top:4px;}
+
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;border-top:1px solid #e5e5e5;}
+.btn{width:100%;height:44px;border:none;border-radius:4px;font-size:14px;cursor:pointer;background:#07C160;color:#fff;font-family:inherit;}
+
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="home.html?tab=team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">发布组团</div>
+  </div>
+  <div class="page-body">
+    <div class="form-wrap">
+      <div class="form-item">
+        <div class="form-label">组团标题</div>
+        <input class="form-input" id="title" placeholder="如：挑战杯校赛 · 找产品队友"/>
+        <div class="error-tip" id="err_title">请填写组团标题</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">类型</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="category" value="竞赛" checked/> 竞赛</label>
+          <label class="radio-item"><input type="radio" name="category" value="体育"/> 体育</label>
+          <label class="radio-item"><input type="radio" name="category" value="开黑"/> 开黑</label>
+        </div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">比赛/项目名</div>
+        <input class="form-input" id="project" placeholder="如：挑战杯 / 三人制篮球 / 王者荣耀"/>
+        <div class="error-tip" id="err_project">请填写比赛或项目名</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">开始时间</div>
+        <input class="form-input" id="startTime" type="datetime-local" value="2026-12-21T14:00"/>
+        <div class="error-tip" id="err_startTime">请选择开始时间</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">地点</div>
+        <input class="form-input" id="place" placeholder="如：图书馆研讨室 / 线上开黑"/>
+        <div class="error-tip" id="err_place">请填写地点</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">需要总人数</div>
+        <input class="form-input" id="total" type="number" min="2" max="20" value="5" placeholder="含自己"/>
+        <div class="hint">含队长本人，建议 2–20 人</div>
+        <div class="error-tip" id="err_total">请填写 2–20 的人数</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">已有人数</div>
+        <input class="form-input" id="joined" type="number" min="1" max="19" value="1" placeholder="含自己至少 1"/>
+        <div class="error-tip" id="err_joined">已有人数需小于总人数且至少为 1</div>
+      </div>
+      <div class="form-item">
+        <div class="form-label">技能要求（选填）</div>
+        <input class="form-input" id="skill" placeholder="如：有产品经验优先"/>
+      </div>
+      <div class="form-item">
+        <div class="form-label">备注（选填）</div>
+        <textarea class="form-input" id="remark" placeholder="补充说明、联系方式偏好等"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn" type="button" onclick="submitForm()">发布组团</button>
+  </div>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search||'');
+  var from=q.get('from')||'home';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  var map={'home':'home.html?tab=team','list':'team-list.html'};
+  if(map[from]) back.setAttribute('href', map[from]);
+})();
+
+function showErr(id, ok){
+  var inp=document.getElementById(id);
+  var err=document.getElementById('err_'+id);
+  if(!inp||!err) return ok;
+  if(ok){inp.classList.remove('error');err.classList.remove('show');}
+  else{inp.classList.add('error');err.classList.add('show');}
+  return ok;
+}
+
+function submitForm(){
+  var title=(document.getElementById('title').value||'').trim();
+  var project=(document.getElementById('project').value||'').trim();
+  var startTime=document.getElementById('startTime').value;
+  var place=(document.getElementById('place').value||'').trim();
+  var total=parseInt(document.getElementById('total').value,10);
+  var joined=parseInt(document.getElementById('joined').value,10);
+  var ok=true;
+  ok=showErr('title',!!title)&&ok;
+  ok=showErr('project',!!project)&&ok;
+  ok=showErr('startTime',!!startTime)&&ok;
+  ok=showErr('place',!!place)&&ok;
+  ok=showErr('total',!isNaN(total)&&total>=2&&total<=20)&&ok;
+  ok=showErr('joined',!isNaN(joined)&&joined>=1&&joined<total)&&ok;
+  if(!ok) return;
+  var from=(new URLSearchParams(location.search||'').get('from'))||'home';
+  location.replace('team-detail.html?from='+encodeURIComponent(from)+'&id=TM1');
+}
+</script>
+<script>
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

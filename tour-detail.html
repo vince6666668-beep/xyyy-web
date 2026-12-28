@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>行程详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding-bottom:80px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.cover{height:200px;background:#E8E8E8;color:#999;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.head{background:#fff;padding:15px;margin-bottom:10px;}
+.title{font-size:18px;font-weight:700;color:#333;line-height:1.4;margin-bottom:10px;}
+.price-row{display:flex;justify-content:space-between;align-items:center;}
+.price{font-size:22px;font-weight:700;color:#ff6b6b;}
+.price span{font-size:12px;color:#999;font-weight:400;}
+.merchant{font-size:13px;color:#666;}
+.card{background:#fff;padding:15px;margin-bottom:10px;}
+.section-title{font-size:16px;font-weight:600;color:#333;margin-bottom:12px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{font-size:12px;color:#07C160;background:rgba(7,193,96,0.1);border-radius:4px;padding:4px 10px;}
+.day-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.day-tab{min-width:40px;text-align:center;padding:6px 10px;border-radius:4px;font-size:13px;color:#666;background:#f5f5f5;cursor:pointer;}
+.day-tab.active{background:#07C160;color:#fff;}
+.day-content{font-size:14px;color:#333;line-height:1.8;}
+.day-content .label{color:#666;display:inline-block;width:72px;}
+.fold-item{border-top:0.5px solid #e5e5e5;}
+.fold-item:first-child{border-top:none;}
+.fold-head{display:flex;justify-content:space-between;align-items:center;padding:12px 0;cursor:pointer;font-size:14px;color:#333;}
+.fold-toggle{color:#07C160;font-size:13px;}
+.fold-body{display:none;padding:0 0 12px;font-size:13px;color:#666;line-height:1.7;}
+.fold-body.show{display:block;}
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;border-top:1px solid #e5e5e5;}
+.btn-primary{width:100%;height:44px;background:#07C160;color:#fff;border:none;border-radius:4px;font-size:14px;cursor:pointer;font-family:inherit;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="home.html?tab=tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">行程详情</div>
+  </div>
+  <div class="page-body">
+    <div class="cover" style="background:url('assets/img/tour-city.jpg') center/cover no-repeat;color:transparent;font-size:0;">封面图</div>
+    <div class="head">
+      <div class="title" id="tourTitle">西湖七日研学营</div>
+      <div class="price-row">
+        <div class="price">¥<span id="tourPrice">128</span> <span>/人</span></div>
+        <div class="merchant" id="tourMerchant">商家：校园文旅社</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">行程亮点</div>
+      <div class="tags" id="tourTags"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">行程安排</div>
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="day-content" id="dayContent"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">费用说明</div>
+      <div class="fold-item">
+        <div class="fold-head" onclick="toggleFold('inc')">
+          <span>费用包含</span>
+          <span class="fold-toggle" id="incToggle">展开</span>
+        </div>
+        <div class="fold-body" id="incBox"></div>
+      </div>
+      <div class="fold-item">
+        <div class="fold-head" onclick="toggleFold('exc')">
+          <span>费用不含</span>
+          <span class="fold-toggle" id="excToggle">展开</span>
+        </div>
+        <div class="fold-body" id="excBox"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <button class="btn-primary" type="button" onclick="alert('已发起咨询，商家将尽快回复')">咨询商家</button>
+  </div>
+</div>
+<script>
+var TOURS={
+  T1:{title:'西湖七日研学营',price:1280,merchant:'校园文旅社',tags:['环湖步行','灵隐探访','西溪湿地','河坊街','博物馆研学'],inc:'含景区基础门票、导游服务费、团队意外险；集合接驳巴士。',exc:'餐食、景区内二次消费、个人消费、返程大巴升级座位。',
+    days:[{content:'集合后前往西湖，环湖步行并参观断桥残雪。',transportation:'地铁+步行',meal:'杭帮菜简餐',meetingPoint:'学校南门快递柜旁'},{content:'灵隐寺与飞来峰景区参观。',transportation:'公交',meal:'素斋自理',meetingPoint:'灵隐公交站'},{content:'西溪湿地骑行与观鸟。',transportation:'租赁自行车',meal:'园区简餐',meetingPoint:'西溪湿地东门'},{content:'河坊街自由活动与购物。',transportation:'步行',meal:'小吃自理',meetingPoint:'河坊街牌坊'},{content:'宋城演出（可选）。',transportation:'景区接驳',meal:'含简易晚餐',meetingPoint:'宋城检票口'},{content:'博物馆半日研学。',transportation:'地铁',meal:'自理',meetingPoint:'浙江省博物馆'},{content:'返程集合与解散。',transportation:'大巴',meal:'早餐',meetingPoint:'华南商贸职业学院南门'}]},
+  T2:{title:'苏州园林周末定制线',price:498,merchant:'江南向导工作室',tags:['拙政园','狮子林','平江路','定制向导'],inc:'含园林联票、私人向导、交通接驳。',exc:'餐食、购物、个人消费。',
+    days:[{content:'拙政园与狮子林深度讲解。',transportation:'专车',meal:'苏帮菜简餐',meetingPoint:'苏州站东广场'},{content:'平江路漫步与返程。',transportation:'步行+高铁',meal:'自理',meetingPoint:'平江路入口'}]},
+  T3:{title:'朱家角古镇半日向导',price:88,merchant:'阿明本地向导',tags:['古镇','半日','本地向导'],inc:'含向导服务、古镇讲解。',exc:'门票、餐食、交通。',
+    days:[{content:'朱家角水道与老街导览。',transportation:'地铁+步行',meal:'自理',meetingPoint:'朱家角地铁站'}]},
+  T4:{title:'余杭径山徒步跟团',price:128,merchant:'户外青年营',tags:['徒步','径山','跟团'],inc:'含领队、基础保险、补给点心。',exc:'交通、餐食、装备租赁。',
+    days:[{content:'径山徒步环线，约 12 公里。',transportation:'大巴',meal:'自备干粮',meetingPoint:'学校北门'}]},
+  T5:{title:'外滩夜景摄影定制',price:168,merchant:'光影旅拍',tags:['外滩','夜景','摄影'],inc:'含拍摄指导、精修 3 张。',exc:'交通、餐食。',
+    days:[{content:'外滩夜景机位带拍与构图指导。',transportation:'地铁',meal:'自理',meetingPoint:'南京东路地铁站'}]},
+  T6:{title:'西溪湿地骑行向导',price:78,merchant:'骑行小分队',tags:['骑行','西溪','向导'],inc:'含向导、路线规划。',exc:'自行车租赁、门票、餐食。',
+    days:[{content:'西溪绿道骑行与观鸟点打卡。',transportation:'租赁自行车',meal:'园区简餐',meetingPoint:'西溪湿地东门'}]}
+};
+var q=new URLSearchParams(location.search||'');
+var id=q.get('id')||'T1';
+var data=TOURS[id]||TOURS.T1;
+var itineraryList=data.days;
+var activeDay=0;
+
+(function(){
+  var from=q.get('from')||'home';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  back.setAttribute('href', from==='list'?'tour-list.html':'home.html?tab=tour');
+})();
+
+document.getElementById('tourTitle').textContent=data.title;
+document.getElementById('tourPrice').textContent=data.price;
+document.getElementById('tourMerchant').textContent='商家：'+data.merchant;
+document.getElementById('tourTags').innerHTML=data.tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('');
+document.getElementById('incBox').textContent=data.inc;
+document.getElementById('excBox').textContent=data.exc;
+
+function renderTabs(){
+  var tabs=document.getElementById('dayTabs');
+  tabs.innerHTML='';
+  itineraryList.forEach(function(_,i){
+    var el=document.createElement('span');
+    el.className='day-tab'+(i===activeDay?' active':'');
+    el.textContent='D'+(i+1);
+    el.onclick=function(){activeDay=i;renderTabs();renderDay();};
+    tabs.appendChild(el);
+  });
+}
+function renderDay(){
+  var item=itineraryList[activeDay];
+  document.getElementById('dayContent').innerHTML=
+    '<div><span class="label">行程</span>'+item.content+'</div>'+
+    '<div><span class="label">交通</span>'+item.transportation+'</div>'+
+    '<div><span class="label">餐饮</span>'+item.meal+'</div>'+
+    '<div><span class="label">集合点</span>'+item.meetingPoint+'</div>';
+}
+function toggleFold(key){
+  var box=document.getElementById(key+'Box');
+  var tg=document.getElementById(key+'Toggle');
+  var open=box.classList.toggle('show');
+  tg.textContent=open?'收起':'展开';
+}
+renderTabs();
+renderDay();
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

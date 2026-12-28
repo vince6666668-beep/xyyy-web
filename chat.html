@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>聊天</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#ededed;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+
+/* pages/chat custom-navbar：绿底；标题屏幕居中 */
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 10px 0 8px;flex-shrink:0;position:relative;}
+.nav-back{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;z-index:2;flex-shrink:0;}
+.nav-back svg{width:22px;height:22px;display:block;}
+.nav-title{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#fff;pointer-events:none;padding:0 88px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.mp-capsule{position:relative;z-index:2;margin-left:auto;height:28px;padding:0 10px;border-radius:14px;background:rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.35);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.mp-capsule .dot{width:16px;height:3px;display:flex;justify-content:space-between;align-items:center;}
+.mp-capsule .dot i{width:3px;height:3px;border-radius:50%;background:#fff;display:block;}
+.mp-capsule .sep{width:1px;height:14px;background:rgba(255,255,255,0.45);}
+.mp-capsule .ring{width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;box-sizing:border-box;position:relative;}
+.mp-capsule .ring::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1.5px solid #fff;border-radius:50%;box-sizing:border-box;}
+
+/* chat-header 物品信息带 */
+.chat-header{background:#fff;border-bottom:0.5px solid #ededed;flex-shrink:0;}
+.header-top{display:flex;align-items:center;gap:10px;padding:10px 12px;}
+.order-info{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;}
+.item-thumb{width:36px;height:36px;border-radius:5px;flex-shrink:0;background:#f0f0f0;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.item-thumb-img{width:100%;height:100%;object-fit:cover;display:block;}
+.item-thumb-fallback{background:#07C160;color:#fff;font-size:14px;font-weight:500;}
+.ob-main{flex:1;min-width:0;}
+.ob-line1{display:flex;align-items:center;gap:6px;min-width:0;}
+.ob-type{font-size:10px;padding:1px 6px;border-radius:3px;flex-shrink:0;line-height:1.5;}
+.ob-type.type-item{background:#fff3e0;color:#e67e22;}
+.ob-title{flex:0 1 auto;min-width:0;font-size:14px;font-weight:500;color:#1a1a1a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ob-status{font-size:10px;padding:1px 6px;border-radius:3px;flex-shrink:0;line-height:1.5;}
+.ob-status.st-active{background:#e8f7ee;color:#07C160;}
+.ob-sub{display:block;font-size:11px;color:#999;margin-top:2px;}
+.ob-itemno{display:block;font-size:10px;color:#b2b2b2;margin-top:1px;}
+.header-actions{display:flex;align-items:center;gap:2px;flex-shrink:0;padding-left:10px;border-left:0.5px solid #f0f0f0;}
+.ca-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 7px;text-decoration:none;color:#666;cursor:pointer;background:none;border:none;font:inherit;}
+.ca-btn svg{width:18px;height:18px;display:block;}
+.ca-text{font-size:10px;color:#666;line-height:1.2;}
+
+/* 消息区 */
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#ededed;-ms-overflow-style:none;scrollbar-width:none;}
+.chat-scroll::-webkit-scrollbar{display:none;width:0;height:0;}
+.list-inner{padding:12px 12px 16px;}
+.load-tip,.system-message{text-align:center;font-size:11px;color:#999;padding:8px 0;line-height:1.5;}
+.system-message{padding:3px 0;}
+
+.message-row{margin-bottom:12px;}
+.message-line{display:flex;align-items:flex-start;gap:10px;}
+.message-self .message-line{flex-direction:row-reverse;}
+.avatar{width:36px;height:36px;border-radius:5px;flex-shrink:0;background:#f0f0f0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.avatar-fallback{background:#07C160;color:#fff;font-size:14px;font-weight:500;}
+.message-body{max-width:240px;display:flex;flex-direction:column;}
+.message-self .message-body{align-items:flex-end;}
+.bubble{padding:9px 11px;border-radius:6px;font-size:15px;line-height:1.55;word-break:break-word;background:#fff;color:#1a1a1a;}
+.message-other .bubble-text{border-bottom-left-radius:2px;}
+.message-self .bubble-text{border-bottom-right-radius:2px;background:#95ec69;}
+.bubble-content{font-size:15px;color:#1a1a1a;line-height:1.55;white-space:pre-wrap;}
+
+/* 底部输入区：有内容时「＋」换「发送」 */
+.input-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f7f7f7;border-top:0.5px solid #ededed;flex-shrink:0;}
+.text-input{flex:1;min-width:0;height:36px;background:#fff;border:none;border-radius:4px;padding:0 10px;font-size:15px;color:#1a1a1a;outline:none;font-family:inherit;}
+.text-input::placeholder{color:#b2b2b2;}
+.plus-btn{width:28px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#07C160;background:none;border:none;padding:0;}
+.plus-btn svg{width:26px;height:26px;display:block;}
+.send-btn{height:32px;line-height:32px;padding:0 13px;border-radius:4px;background:#07C160;color:#fff;font-size:14px;flex-shrink:0;text-align:center;border:none;cursor:pointer;font-family:inherit;display:none;}
+.send-btn.show{display:block;}
+.plus-btn.hide{display:none;}
+
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="message.html" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <div class="nav-title" id="chatTitle">刘同学</div>
+    <div class="mp-capsule" aria-hidden="true">
+      <span class="dot"><i></i><i></i><i></i></span>
+      <span class="sep"></span>
+      <span class="ring"></span>
+    </div>
+  </div>
+
+  <!-- 业务信息带：二手 / 组团 -->
+  <div class="chat-header">
+    <div class="header-top">
+      <a class="order-info" id="bizLink" href="secondhand-detail.html?from=chat">
+        <div class="item-thumb item-thumb-fallback" id="bizThumb" aria-hidden="true">物</div>
+        <div class="ob-main">
+          <div class="ob-line1">
+            <span class="ob-type type-item" id="bizType">二手</span>
+            <span class="ob-title" id="bizTitle">青蛙王子软唇膏（奥...</span>
+            <span class="ob-status st-active" id="bizStatus">进行中</span>
+          </div>
+          <span class="ob-sub" id="bizSub">¥140.00</span>
+          <span class="ob-itemno" id="bizNo">编号 SH20261116000005</span>
+        </div>
+      </a>
+      <div class="header-actions with-divider">
+        <button type="button" class="ca-btn" id="btnPhone" aria-label="电话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5h3l1.5 4-2 1.2a12 12 0 005.3 5.3l1.2-2 4 1.5v3A2 2 0 0017.5 19 13.5 13.5 0 015 6.5a2 2 0 011.5-2z"/></svg>
+          <span class="ca-text">电话</span>
+        </button>
+        <button type="button" class="ca-btn" id="btnReport" aria-label="举报">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5l7 3.5 7-3.5V16l-7 3.5L5 16"/><path d="M12 8v8"/></svg>
+          <span class="ca-text">举报</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-scroll" id="chatScroll">
+    <div class="list-inner" id="msgList">
+      <div class="load-tip">没有更早的消息了</div>
+      <div class="system-message">会话已开启，你们可以开始沟通了</div>
+
+      <div class="message-row message-self">
+        <div class="message-line">
+          <div class="avatar avatar-fallback">刘</div>
+          <div class="message-body"><div class="bubble bubble-text"><div class="bubble-content">同学，尼这个是不是有点贵了？</div></div></div>
+        </div>
+      </div>
+      <div class="message-row message-self">
+        <div class="message-line">
+          <div class="avatar avatar-fallback">刘</div>
+          <div class="message-body"><div class="bubble bubble-text"><div class="bubble-content">可以便宜点吗？我是学生</div></div></div>
+        </div>
+      </div>
+      <div class="message-row message-self">
+        <div class="message-line">
+          <div class="avatar avatar-fallback">刘</div>
+          <div class="message-body"><div class="bubble bubble-text"><div class="bubble-content">hello? 同学？</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-bar">
+    <input class="text-input" id="textInput" type="text" placeholder="说点什么..." maxlength="500" autocomplete="off"/>
+    <button type="button" class="plus-btn" id="plusBtn" aria-label="更多">
+      <svg stroke-linejoin="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="send-btn" id="sendBtn">发送</button>
+  </div>
+</div>
+<script>
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+
+  var q=new URLSearchParams(location.search||'');
+  var biz=q.get('biz')||'secondhand';
+  var from=q.get('from')||'';
+  var back=document.getElementById('navBack');
+  if(biz==='team' && from==='team-detail'){
+    var tid=q.get('id')||'TM1';
+    var afrom=q.get('afrom')||'home';
+    back.href='team-detail.html?from='+encodeURIComponent(afrom)+'&id='+encodeURIComponent(tid);
+    var name=q.get('name')||'队长';
+    var title=q.get('title')||'组团详情';
+    document.getElementById('chatTitle').textContent=name;
+    document.getElementById('bizThumb').textContent='团';
+    document.getElementById('bizType').textContent='组团';
+    document.getElementById('bizTitle').textContent=title.length>12?title.slice(0,12)+'…':title;
+    document.getElementById('bizStatus').textContent='沟通中';
+    document.getElementById('bizSub').textContent='联系队长 · 线下组队请注意安全';
+    document.getElementById('bizNo').textContent='组团编号 '+tid;
+    document.getElementById('bizLink').href='team-detail.html?from='+encodeURIComponent(afrom)+'&id='+encodeURIComponent(tid);
+  }
+
+  var input=document.getElementById('textInput');
+  var plusBtn=document.getElementById('plusBtn');
+  var sendBtn=document.getElementById('sendBtn');
+  var list=document.getElementById('msgList');
+  var scroll=document.getElementById('chatScroll');
+
+  function syncAction(){
+    var has=!!(input.value&&input.value.trim());
+    sendBtn.classList.toggle('show',has);
+    plusBtn.classList.toggle('hide',has);
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function appendSelf(text){
+    var row=document.createElement('div');
+    row.className='message-row message-self';
+    row.innerHTML=
+      '<div class="message-line">'+
+        '<div class="avatar avatar-fallback">刘</div>'+
+        '<div class="message-body"><div class="bubble bubble-text"><div class="bubble-content">'+escapeHtml(text)+'</div></div></div>'+
+      '</div>';
+    list.appendChild(row);
+    scroll.scrollTop=scroll.scrollHeight;
+  }
+
+  function send(){
+    var text=(input.value||'').trim();
+    if(!text) return;
+    appendSelf(text);
+    input.value='';
+    syncAction();
+    input.focus();
+  }
+
+  input.addEventListener('input',syncAction);
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();send();}
+  });
+  sendBtn.addEventListener('click',send);
+  plusBtn.addEventListener('click',function(){
+    /* 原型：暂不展开＋面板 */
+  });
+  document.getElementById('btnPhone').addEventListener('click',function(){});
+  document.getElementById('btnReport').addEventListener('click',function(){});
+
+  /* 首屏滚到底，对齐截图对话态 */
+  scroll.scrollTop=scroll.scrollHeight;
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

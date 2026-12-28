@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>运动记录</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;padding:12px 12px 24px;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.summary{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;}
+.sum-wrap{display:flex;}
+.sum{flex:1;text-align:center;position:relative;}
+.sum+.sum::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:.5px;background:#f0f0f0;}
+.sum b{font-size:19px;color:#333;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;}
+.sum b small{font-size:10px;color:#999;font-weight:400;margin-left:1px;}
+.sum>span{display:block;font-size:11px;color:#999;margin-top:5px;}
+.sum-note{font-size:11px;color:#bbb;margin-top:12px;padding-top:10px;border-top:.5px solid #f2f2f2;text-align:center;}
+
+.rec{display:block;background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;text-decoration:none;color:inherit;}
+.rec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rec-date{font-size:13px;color:#333;font-weight:600;}
+.rec-date small{font-size:11px;color:#999;font-weight:400;margin-left:5px;}
+.rec-tag{font-size:10px;border-radius:9px;padding:2px 7px;background:#f0fdf4;color:#07C160;}
+.rec-tag.gray{background:#f5f5f5;color:#999;}
+.rec-tag.gold{background:#fff6e5;color:#e6a23c;}
+.rec-main{display:flex;align-items:flex-end;justify-content:space-between;}
+.rec-dist{font-size:24px;font-weight:700;color:#333;line-height:1;}
+.rec-dist small{font-size:12px;color:#999;font-weight:400;margin-left:2px;}
+.rec-stats{display:flex;gap:18px;text-align:right;}
+.rec-stats div b{display:block;font-size:13px;color:#333;font-weight:600;font-variant-numeric:tabular-nums;}
+.rec-stats div span{font-size:10px;color:#bbb;}
+.rec-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:9px;border-top:.5px solid #f2f2f2;font-size:11px;color:#999;}
+.rec-meta .go{color:#07C160;display:flex;align-items:center;gap:2px;}
+.empty{text-align:center;padding:60px 20px;color:#999;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="run-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">运动记录</div>
+  </div>
+  <div class="page-body">
+    <div class="summary">
+      <div class="sum-wrap">
+        <div class="sum"><b id="sumKm">0<small>km</small></b><span>累计公里</span></div>
+        <div class="sum"><b id="sumDays">0<small>天</small></b><span>坚持天数</span></div>
+        <div class="sum"><b id="sumRate">0<small>%</small></b><span>集体跑完成率</span></div>
+      </div>
+      <div class="sum-note" id="sumNote"></div>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+<script src="assets/run.js"></script>
+<script>
+function render(){
+  var all=runAllRecords();
+  var st=runMyStats();
+  document.getElementById('sumKm').innerHTML=runFmtDist(st.dist)+'<small>km</small>';
+  document.getElementById('sumDays').innerHTML=st.days+'<small>天</small>';
+  document.getElementById('sumRate').innerHTML=st.rate+'<small>%</small>';
+  document.getElementById('sumNote').textContent='统计周期 '+RUN_CFG.term+' · 共 '+RUN_CFG.days+' 天';
+  var box=document.getElementById('list');
+  if(!all.length){box.innerHTML='<div class="empty">还没有运动记录</div>';return;}
+  box.innerHTML=all.map(function(r){
+    var M=runModeMeta(runModeOf(r));
+    var reach=(r.reach!==undefined)?r.reach:runIsReach(r.dist);
+    var tags=[];
+    if(r.tag==='补卡') tags.push('<span class="rec-tag gold">补卡</span>');
+    tags.push('<span class="rec-tag'+(M.key==='group'?'':' gray')+'">'+M.name+'</span>');
+    tags.push('<span class="rec-tag'+(reach?'':' gray')+'">'+(reach?'已达标':'未达标')+'</span>');
+    var tagHtml=tags.join('');
+    return '<a class="rec" href="run-record-detail.html?id='+encodeURIComponent(r.id)+'">'+
+      '<div class="rec-top"><span class="rec-date">'+r.date+'<small>'+r.week+' '+r.start+'–'+r.end+'</small></span>'+
+      tagHtml+'</div>'+
+      '<div class="rec-main">'+
+        '<div class="rec-dist">'+runFmtDist(r.dist)+'<small>km</small></div>'+
+        '<div class="rec-stats">'+
+          '<div><b>'+runFmtClock(r.dur)+'</b><span>用时</span></div>'+
+          '<div><b>'+runFmtPace(r.pace)+'</b><span>配速</span></div>'+
+          '<div><b>'+runLaps(r.dist)+' 圈</b><span>圈数</span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="rec-meta"><span>'+M.name+' · '+r.area+' · '+(reach?'达标':'未达标')+'</span>'+
+      '<span class="go">轨迹详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M9 5l7 7-7 7"/></svg></span></div>'+
+    '</a>';
+  }).join('');
+}
+render();
+</script>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

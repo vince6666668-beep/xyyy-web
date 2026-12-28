@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>取餐订单详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;color:#fff;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:10px 0 20px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.progress-card,.info-card{background:#fff;margin:10px 0;padding:15px;box-shadow:0 1px 6px rgba(0,0,0,0.08);}
+.card-title-with-order{display:flex;flex-direction:column;margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid #f0f0f0;}
+.title-with-icon{display:flex;align-items:center;margin-bottom:6px;}
+.title-icon{font-size:16px;margin-right:4px;color:#07c160;}
+.title-text{font-size:16px;font-weight:bold;color:#333;}
+.header-right{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.order-no-inline{font-size:13px;color:#666;background:#f8f9fa;padding:4px 8px;border-radius:4px;font-family:Consolas,"Courier New",monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.feedback-button{flex-shrink:0;font-size:14px;color:#07c160;padding:4px 10px;border-radius:4px;background:#f0f9ff;border:0.5px solid #07c160;line-height:1.4;cursor:pointer;}
+
+/* meal alert-expired: #ff5722 */
+.order-status-alert{display:flex;align-items:flex-start;padding:10px;border-radius:6px;margin-bottom:15px;}
+.alert-expired{background:#ff5722;color:#fff;}
+.alert-content{flex:1;display:flex;flex-direction:column;}
+.alert-title{font-size:14px;font-weight:bold;}
+
+.steps{position:relative;padding-left:18px;}
+.steps::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:1px;background:#e5e5e5;}
+.steps.finished::before{background:#07c160;}
+.step{position:relative;padding-bottom:18px;}
+.step:last-child{padding-bottom:0;}
+.step-dot{position:absolute;left:-18px;top:5px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #d9d9d9;box-sizing:border-box;z-index:1;}
+.step.active .step-dot,.step.done .step-dot{background:#07c160;border-color:#07c160;}
+.step-title{font-size:15px;color:#999;font-weight:500;}
+.step.active .step-title{color:#07c160;font-weight:600;}
+.step.done .step-title{color:#333;font-weight:600;}
+.step-time,.step-desc{font-size:12px;color:#999;margin-top:4px;}
+
+.step-extra{margin-top:6px;}
+.publisher-info-inline{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:4px 6px;background:#f8f9fa;border-radius:3px;}
+.publisher-label{font-size:14px;color:#666;margin-right:4px;}
+.publisher-name{font-size:14px;color:#333;font-weight:500;margin-right:6px;}
+.credit-tag{display:inline-block;font-size:12px;color:#07c160;background:#f0fdf4;border:0.5px solid #07c160;border-radius:3px;padding:1px 6px;}
+
+.order-details-inline{margin-top:6px;}
+.detail-row{display:flex;align-items:center;flex-wrap:wrap;padding:5px 6px;background:#f8f9fa;border-radius:3px;line-height:1.6;font-size:14px;margin-top:6px;}
+.order-details-inline>.detail-row:first-child{margin-top:0;}
+.row-label{font-size:14px;color:#666;margin-right:3px;}
+.row-value{font-size:14px;color:#333;font-weight:500;margin-right:6px;}
+.row-separator{font-size:12px;color:#ccc;margin:0 4px;}
+.expired-value{color:#ff6b6b !important;font-weight:bold;}
+
+.detail-codes{margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;padding:5px 6px;background:#f8f9fa;border-radius:3px;}
+.codes-label{font-size:14px;color:#666;margin-right:4px;flex-shrink:0;}
+.codes-inline{display:flex;flex-wrap:wrap;gap:4px;}
+.code-tag{display:inline-block;font-size:13px;color:#07c160;background:#f0fdf4;border:0.5px solid #07c160;border-radius:3px;padding:2px 8px;}
+
+/* 完成照片：#e3f2fd / #2196F3 */
+.step-photo-link{margin-top:6px;padding:8px;background:linear-gradient(135deg,#e3f2fd 0%,#bbdefb 100%);border-radius:6px;border:1px solid #2196F3;}
+.photo-link-label{font-size:12px;color:#1976d2;margin-bottom:6px;display:block;font-weight:600;}
+.photo-link-btn{display:flex;align-items:center;justify-content:center;padding:8px 12px;background:linear-gradient(135deg,#2196F3 0%,#42A5F5 100%);border-radius:4px;cursor:pointer;box-shadow:0 2px 6px rgba(33,150,243,0.3);}
+.link-text{font-size:14px;color:#fff;font-weight:600;margin-right:4px;}
+.link-arrow{font-size:18px;color:#fff;font-weight:bold;}
+
+/* 订单信息卡片 */
+.card-title{font-size:16px;font-weight:bold;color:#333;margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;}
+.card-title .title-icon{margin-right:4px;}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;font-size:14px;}
+.info-row:last-child{margin-bottom:0;}
+.info-row .label{color:#666;flex-shrink:0;width:90px;}
+.info-row .value{color:#333;flex:1;text-align:right;word-break:break-all;}
+.info-row.highlight{padding-top:10px;}
+.divider{height:1px;background:#f0f0f0;margin:10px 0;}
+.info-row .price{color:#fa5151;font-size:16px;font-weight:bold;}
+
+.toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;display:none;z-index:50;white-space:nowrap;}
+.toast.show{display:block;}
+
+/* hide scrollbar keep scroll + lock outer size */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" id="navBack" href="home.html?tab=meal_pickup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">取餐订单详情</div>
+  </div>
+  <div class="page-body" id="pageBody"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+/* expired: alert #ff5722；completed: 四步全绿 + 完成照片蓝按钮 */
+var ORDERS = {
+  expired: {
+    orderNo: 'UO20260921564584',
+    alert: true,
+    finished: false,
+    showPhoto: false,
+    createTime: '09-21 09:44',
+    deadline: '09-21 13:20',
+    restaurant: '南苑食堂(三饭)-3楼-潮汕牛肉饭',
+    codes: ['668'],
+    mealCount: 1,
+    building: '17 号学生宿舍 C 区',
+    address: '355 室',
+    person: null,
+    title: '1份餐',
+    description: '取餐餐厅：南苑食堂(三饭)-3楼-潮汕牛肉饭',
+    reward: '2.88',
+    step2Title: '订单已过期',
+    step2Content: '未接单',
+    step3Title: '等待完成',
+    step3Content: '未开始',
+    step4Title: '等待确认',
+    step4Content: '待确认'
+  },
+  /* 我接单 ¥1 已完成 */
+  completed: {
+    orderNo: 'UO20261025321925',
+    alert: false,
+    finished: true,
+    showPhoto: true,
+    createTime: '10-25 15:06',
+    deadline: '10-25 15:55',
+    restaurant: '南苑食堂(三饭)-1楼-小霞包点',
+    codes: ['111'],
+    mealCount: 1,
+    building: '17 号学生宿舍 C 区',
+    address: '112 室',
+    person: { label: '接单者', name: '李同学', credit: 71 },
+    title: '1份餐',
+    description: '取餐餐厅：南苑食堂(三饭)-1楼-小霞包点',
+    reward: '1',
+    step2Title: '已接单',
+    step2Content: '10-25 15:06',
+    step3Title: '服务已完成',
+    step3Content: '10-25 15:07',
+    step4Title: '订单已完成',
+    step4Content: '10-25 15:07'
+  }
+};
+
+/* 图一 我发布 已完成 → 详情截图（按 id 命中，不覆盖我接单） */
+var BY_ID = {
+  m3: {
+    orderNo: 'UO20261029853733',
+    alert: false,
+    finished: true,
+    showPhoto: true,
+    createTime: '10-29 22:34',
+    deadline: '10-29 23:05',
+    restaurant: '南苑食堂(三饭)-1楼-小霞包点',
+    codes: ['124646'],
+    mealCount: 1,
+    building: '1 号楼',
+    address: '1 号楼 305',
+    person: { label: '发布者', name: '何同学', credit: 57 },
+    title: '1份餐',
+    description: '取餐餐厅：南苑食堂(三饭)-1楼-小霞包点',
+    reward: '2',
+    step2Title: '已接单',
+    step2Content: '10-29 22:35',
+    step3Title: '服务已完成',
+    step3Content: '10-29 22:37',
+    step4Title: '订单已完成',
+    step4Content: '10-29 22:38'
+  }
+};
+function qs(name){
+  var m=location.search.match(new RegExp('[?&]'+name+'=([^&]*)'));
+  return m?decodeURIComponent(m[1]):'';
+}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },1600);
+}
+
+function render(){
+  var status=qs('status')||'expired';
+  var id=qs('id');
+  var o=BY_ID[id]||ORDERS[status]||ORDERS.expired;
+  var codesHtml=o.codes.map(function(c){ return '<span class="code-tag">'+c+'</span>'; }).join('');
+  var personHtml='';
+  if(o.person){
+    personHtml=
+      '<div class="publisher-info-inline">'+
+        '<span><span class="publisher-label">'+o.person.label+'：</span><span class="publisher-name">'+o.person.name+'</span></span>'+
+        '<span class="credit-tag">信用分 '+o.person.credit+'</span>'+
+      '</div>';
+  }
+  var alertHtml=o.alert
+    ? '<div class="order-status-alert alert-expired"><div class="alert-content"><div class="alert-title">订单已过期</div></div></div>'
+    : '';
+  var stepCls=o.finished?'done':'';
+  var firstCls=o.finished?'done':'active';
+  var stepsClass=o.finished?'steps finished':'steps';
+  var photoHtml=o.showPhoto
+    ? '<div class="step-photo-link" onclick="showToast(\'查看完成图片\')">'+
+        '<span class="photo-link-label">完成照片</span>'+
+        '<div class="photo-link-btn"><span class="link-text">查看图片</span><span class="link-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5l7 7-7 7"/></svg></span></div>'+
+      '</div>'
+    : '';
+
+  document.getElementById('pageBody').innerHTML=
+    '<div class="progress-card">'+
+      '<div class="card-title-with-order">'+
+        '<div class="title-with-icon"><span class="title-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></svg></span><span class="title-text">订单进度</span></div>'+
+        '<div class="header-right">'+
+          '<span class="order-no-inline" id="orderNo">'+o.orderNo+'</span>'+
+          '<button class="feedback-button" type="button" onclick="showToast(\'已打开客服会话\')">联系客服</button>'+
+        '</div>'+
+      '</div>'+
+      alertHtml+
+      '<div class="'+stepsClass+'">'+
+        '<div class="step '+firstCls+'">'+
+          '<div class="step-dot"></div>'+
+          '<div class="step-title">订单已发布</div>'+
+          '<div class="step-time">'+o.createTime+'</div>'+
+          '<div class="step-extra">'+
+            personHtml+
+            '<div class="order-details-inline">'+
+              '<div class="detail-row"><span class="row-label">截止时间：</span><span class="row-value expired-value">'+o.deadline+'</span></div>'+
+              '<div class="detail-row"><span class="row-label">取餐餐厅：</span><span class="row-value">'+o.restaurant+'</span></div>'+
+              '<div class="detail-codes"><span class="codes-label">取餐码：</span><div class="codes-inline">'+codesHtml+'</div></div>'+
+              '<div class="detail-row"><span class="row-label">餐品数量：</span><span class="row-value">'+o.mealCount+'份</span></div>'+
+              '<div class="detail-row">'+
+                '<span class="row-label">收货地址：</span>'+
+                '<span class="row-value">'+o.building+'</span>'+
+                '<span class="row-separator">|</span>'+
+                '<span class="row-value">'+o.address+'</span>'+
+              '</div>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="step '+stepCls+'"><div class="step-dot"></div><div class="step-title">'+o.step2Title+'</div><div class="step-desc">'+o.step2Content+'</div></div>'+
+        '<div class="step '+stepCls+'"><div class="step-dot"></div><div class="step-title">'+o.step3Title+'</div><div class="step-desc">'+o.step3Content+'</div>'+photoHtml+'</div>'+
+        '<div class="step '+stepCls+'"><div class="step-dot"></div><div class="step-title">'+o.step4Title+'</div><div class="step-desc">'+o.step4Content+'</div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="info-card">'+
+      '<div class="card-title"><span class="title-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 13v8M16 3c0 4 2 4 2 8v10"/></svg></span><span>订单信息</span></div>'+
+      '<div class="info-row"><span class="label">标题</span><span class="value">'+o.title+'</span></div>'+
+      '<div class="info-row"><span class="label">描述</span><span class="value">'+o.description+'</span></div>'+
+      '<div class="divider"></div>'+
+      '<div class="info-row highlight"><span class="label">报酬</span><span class="value price">¥'+o.reward+'</span></div>'+
+    '</div>';
+
+  document.getElementById('orderNo').addEventListener('click',function(){
+    var text=this.textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast('订单号已复制'); });
+    } else { showToast(text); }
+  });
+}
+
+render();
+</script>
+
+<script>
+
+/* 返回：按 from 还原入口页 */
+(function(){
+  var q=new URLSearchParams(location.search||'');
+  var from=q.get('from')||'home';
+  var back=document.getElementById('navBack');
+  if(!back) return;
+  var map={'home':'home.html?tab=meal_pickup','orders':'orders.html?tab=meal_pickup'};
+  if(map[from]) back.setAttribute('href', map[from]);
+})();
+
+/* sync zoom on resize; CSS already sets initial zoom to avoid flash */
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

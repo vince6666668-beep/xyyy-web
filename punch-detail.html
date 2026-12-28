@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>打卡详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;padding:12px 12px 110px;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.card{background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;}
+.title{font-size:18px;font-weight:600;color:#333;line-height:1.4;}
+.org{font-size:12px;color:#999;margin-top:6px;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.tag{font-size:11px;color:#07C160;background:#f0fdf4;border:.5px solid rgba(7,193,96,.35);border-radius:4px;padding:2px 8px;}
+
+.section-t{font-size:14px;font-weight:600;color:#333;margin-bottom:10px;}
+.stat-row{display:flex;text-align:center;}
+.stat{flex:1;}
+.stat b{display:block;font-size:22px;color:#07C160;font-weight:600;}
+.stat span{font-size:11px;color:#999;}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-cell{aspect-ratio:1;border-radius:6px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:11px;color:#bbb;}
+.cal-cell.done{background:#e8f8ef;color:#07C160;font-weight:600;}
+.cal-cell.today{outline:1.5px solid #07C160;outline-offset:1px;background:#fff;color:#07C160;font-weight:600;}
+.cal-cell.today.done{background:#07C160;color:#fff;}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;}
+.cal-week span{text-align:center;font-size:10px;color:#bbb;}
+
+.rule{font-size:13px;color:#666;line-height:1.9;}
+.rule li{margin-left:16px;}
+.reward{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid #f0f0f0;}
+.reward:last-child{border-bottom:0;padding-bottom:0;}
+.reward-ic{width:34px;height:34px;border-radius:8px;background:#fff8ec;display:flex;align-items:center;justify-content:center;font-size:15px;color:#ff9800;flex-shrink:0;}
+.reward-ic svg{width:18px;height:18px;}
+.reward-main{flex:1;font-size:13px;color:#333;}
+.reward-main small{display:block;font-size:11px;color:#999;margin-top:2px;}
+.reward-state{font-size:11px;padding:2px 8px;border-radius:10px;background:#f0fdf4;color:#07C160;}
+.reward-state.lock{background:#f5f5f5;color:#bbb;}
+
+.rec{display:flex;justify-content:space-between;font-size:13px;color:#666;padding:9px 0;border-bottom:.5px solid #f5f5f5;}
+.rec:last-child{border-bottom:0;}
+.rec b{color:#333;font-weight:500;}
+
+.footer{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 15px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.05);}
+.punch-btn{width:100%;height:46px;border:0;border-radius:4px;background:#07C160;color:#fff;font-size:16px;font-weight:600;font-family:inherit;}
+.punch-btn:disabled{background:#b7e4c9;color:#fff;}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;max-width:70%;text-align:center;line-height:1.5;}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar"><a class="nav-back" href="punch-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">打卡详情</div></div>
+  <div class="page-body">
+    <div class="card">
+      <div class="title" id="pTitle">21 天图书馆自习打卡</div>
+      <div class="org" id="pOrg">校学生会 · 学风建设 · 1286 人参与</div>
+      <div class="tags"><span class="tag">每日 1 次</span><span class="tag">全校可参与</span><span class="tag" id="pPeriod">共 21 天</span></div>
+    </div>
+    <div class="card">
+      <div class="section-t">我的进度</div>
+      <div class="stat-row">
+        <div class="stat"><b id="sStreak">7</b><span>连续天数</span></div>
+        <div class="stat"><b id="sMine">7</b><span>已打卡</span></div>
+        <div class="stat"><b id="sDays">21</b><span>总天数</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-t">最近 14 天</div>
+      <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="card">
+      <div class="section-t">打卡规则</div>
+      <ul class="rule">
+        <li>每日 00:00–23:59 可打卡 1 次，次日重新开始。</li>
+        <li>连续打卡中断后，连续天数从 1 重新计算。</li>
+        <li>需在校园网或定位范围内打卡，异常记录不计入。</li>
+        <li>同一设备多账号打卡视为刷量，取消奖励资格。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="section-t">奖励进度</div>
+      <div class="reward"><div class="reward-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8z"/><path d="M12 9.5v1.5M12 13v1.5"/></svg></div><div class="reward-main">连续 7 天 · 食堂 5 元券<small>已达成，可在我的打卡中兑换</small></div><span class="reward-state">可领取</span></div>
+      <div class="reward"><div class="reward-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4z"/><path d="M5 16h13"/></svg></div><div class="reward-main">连续 14 天 · 校园文创笔记本<small>还差 7 天</small></div><span class="reward-state lock">未达成</span></div>
+      <div class="reward"><div class="reward-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M9 12.6L7.5 21l4.5-2.6L16.5 21 15 12.6"/></svg></div><div class="reward-main">完成全部 21 天 · 学风建设证书<small>还差 14 天</small></div><span class="reward-state lock">未达成</span></div>
+    </div>
+    <div class="card">
+      <div class="section-t">打卡记录</div>
+      <div id="records"></div>
+    </div>
+  </div>
+  <div class="footer"><button class="punch-btn" id="punchBtn" onclick="doPunch()">今日打卡</button></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+function qs(k){return new URLSearchParams(location.search).get(k);}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1600);}
+var ACT={
+  P1:{title:'21 天图书馆自习打卡',org:'校学生会 · 学风建设 · 1286 人参与',days:21,mine:7,streak:7},
+  P2:{title:'早起一小时 · 晨读计划',org:'外国语学院 · 642 人参与',days:30,mine:12,streak:12},
+  P3:{title:'校园夜跑 3 公里',org:'体育部 · 跑步社 · 934 人参与',days:14,mine:3,streak:3},
+  P4:{title:'每月读一本专业书',org:'图书馆 · 418 人参与',days:30,mine:0,streak:0},
+  P5:{title:'期末冲刺 · 每日 2 小时',org:'计算机学院 · 2104 人参与',days:21,mine:21,streak:21}
+};
+var id=qs('id')||'P1';
+var act=ACT[id]||ACT.P1;
+var KEY='punch_'+id;
+var state=JSON.parse(localStorage.getItem(KEY)||'null')||{mine:act.mine,streak:act.streak,punchedToday:false};
+document.getElementById('pTitle').textContent=act.title;
+document.getElementById('pOrg').textContent=act.org;
+document.getElementById('pPeriod').textContent='共 '+act.days+' 天';
+document.getElementById('sDays').textContent=act.days;
+
+function fmt(d){return (d.getMonth()+1)+'月'+d.getDate()+'日';}
+function render(){
+  document.getElementById('sStreak').textContent=state.streak;
+  document.getElementById('sMine').textContent=state.mine;
+  var btn=document.getElementById('punchBtn');
+  if(state.punchedToday){btn.disabled=true;btn.textContent='今日已打卡 · 连续 '+state.streak+' 天';}
+  else{btn.disabled=false;btn.textContent='今日打卡';}
+  var cells=[];var today=new Date();
+  for(var i=13;i>=0;i--){
+    var d=new Date(today.getTime()-i*86400000);
+    var done=i>0&&i<=state.streak;
+    var isToday=i===0;
+    var cls='cal-cell'+(done?' done':'')+(isToday?' today':'');
+    cells.push('<div class="'+cls+'">'+d.getDate()+'</div>');
+  }
+  document.getElementById('cal').innerHTML=cells.join('');
+  var recs=[];
+  for(var j=0;j<Math.min(5,state.mine);j++){
+    var dd=new Date(today.getTime()-j*86400000);
+    recs.push('<div class="rec"><b>'+(j===0?'今天':fmt(dd))+'</b><span>已打卡 · 连续 '+(state.streak-j>0?state.streak-j:1)+' 天</span></div>');
+  }
+  document.getElementById('records').innerHTML=recs.length?recs.join(''):'<div class="rec"><span>还没有打卡记录</span></div>';
+}
+function doPunch(){
+  if(state.punchedToday) return;
+  state.punchedToday=true;state.mine+=1;state.streak+=1;
+  localStorage.setItem(KEY,JSON.stringify(state));
+  try{
+    var st=JSON.parse(localStorage.getItem('punch_stats')||'{"streak":7,"total":23}');
+    st.streak=state.streak;st.total=(st.total||0)+1;localStorage.setItem('punch_stats',JSON.stringify(st));
+  }catch(e){}
+  render();
+  toast('打卡成功，已连续 '+state.streak+' 天');
+}
+render();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

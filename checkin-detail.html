@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>签到活动详情</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;color:#fff;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;padding:10px 10px 120px;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.card{background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.tag{font-size:11px;color:#07C160;background:#f0fdf4;border:0.5px solid #07C160;border-radius:10px;padding:1px 8px;}
+.status-tag{font-size:12px;color:#07C160;background:#f0fdf4;border-radius:4px;padding:2px 8px;}
+.status-tag.gray{color:#999;background:#f5f5f5;}
+
+.title{font-size:17px;color:#333;font-weight:600;margin-bottom:10px;line-height:1.4;}
+.info-line{display:flex;align-items:flex-start;font-size:13px;color:#666;line-height:1.6;margin-bottom:5px;}
+.info-line:last-child{margin-bottom:0;}
+.info-ic{color:#07C160;margin-right:6px;flex-shrink:0;margin-top:1px;}
+
+.count-row{display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:0.5px solid #f5f5f5;}
+.count-box{flex:1;text-align:center;background:#fafafa;border-radius:6px;padding:10px;}
+.count-val{font-size:20px;font-weight:bold;color:#07C160;}
+.count-val.gray{color:#999;}
+.count-label{font-size:11px;color:#999;margin-top:2px;}
+
+.section-title{font-size:13px;color:#999;font-weight:500;margin-bottom:10px;padding-left:2px;}
+
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 15px;}
+.qr-code{width:180px;height:180px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;}
+.qr-placeholder{color:#ccc;font-size:13px;text-align:center;}
+.qr-code svg{width:160px;height:160px;}
+.qr-hint{font-size:12px;color:#999;text-align:center;}
+
+.rules-list{list-style:none;}
+.rules-list li{font-size:12px;color:#666;padding:4px 0 4px 14px;position:relative;line-height:1.6;}
+.rules-list li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;background:#07C160;border-radius:50%;}
+
+/* ===== 底部按钮 ===== */
+.footer{position:absolute;left:0;right:0;bottom:0;padding:10px 15px;background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.05);display:flex;gap:8px;}
+.btn-secondary{flex:1;height:44px;background:#fff;color:#07C160;border:1px solid #07C160;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-primary{flex:2;height:44px;background:#07C160;color:#fff;border:none;border-radius:4px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-primary:active{background:#05a850;}
+.btn-danger{height:44px;padding:0 12px;background:#fff;color:#fa5151;border:1px solid #fa5151;border-radius:4px;font-size:12px;cursor:pointer;font-family:inherit;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="checkin-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">签到活动详情</div>
+    <div style="width:32px;"></div>
+  </div>
+  <div class="page-body">
+
+    <!-- 状态 + 标签 -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="status-tag">进行中</span>
+        <span style="font-size:12px;color:#999;">创建者：刘同学</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:2px;"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>定位签到 200m</span>
+        <span class="tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:2px;"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>校验登录</span>
+        <span class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" style="vertical-align:-1px;margin-right:1px"><path d="M5 13l4 4L19 7"/></svg> 已开启签退</span>
+      </div>
+      <div class="title">秋季校园招聘会签到</div>
+      <div class="info-line"><span class="info-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></span>2026-11-30 11:00 ~ 13:00</div>
+      <div class="info-line"><span class="info-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>大学生活动中心 102 会议室</div>
+      <div class="count-row">
+        <div class="count-box"><div class="count-val">12</div><div class="count-label">已签到</div></div>
+        <div class="count-box"><div class="count-val gray">2</div><div class="count-label">已签退</div></div>
+        <div class="count-box"><div class="count-val gray">26</div><div class="count-label">待签到</div></div>
+        <div class="count-box"><div class="count-val">40</div><div class="count-label">应签人数</div></div>
+      </div>
+    </div>
+
+    <!-- 签到码 -->
+    <div class="card">
+      <div class="section-title">签到码（参与者扫码即可签到）</div>
+      <div class="qr-wrap">
+        <div class="qr-code">
+          <!-- 简易二维码占位 -->
+          <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#fff"/>
+            <g fill="#000">
+              <!-- 三个定位块 -->
+              <rect x="5" y="5" width="25" height="25"/>
+              <rect x="10" y="10" width="15" height="15" fill="#fff"/>
+              <rect x="13" y="13" width="9" height="9"/>
+              <rect x="70" y="5" width="25" height="25"/>
+              <rect x="75" y="10" width="15" height="15" fill="#fff"/>
+              <rect x="78" y="13" width="9" height="9"/>
+              <rect x="5" y="70" width="25" height="25"/>
+              <rect x="10" y="75" width="15" height="15" fill="#fff"/>
+              <rect x="13" y="78" width="9" height="9"/>
+              <!-- 随机填充 -->
+              <rect x="35" y="5" width="5" height="5"/><rect x="45" y="10" width="5" height="5"/>
+              <rect x="55" y="5" width="5" height="5"/><rect x="35" y="15" width="5" height="5"/>
+              <rect x="50" y="20" width="5" height="5"/><rect x="60" y="20" width="5" height="5"/>
+              <rect x="5" y="35" width="5" height="5"/><rect x="15" y="40" width="5" height="5"/>
+              <rect x="25" y="35" width="5" height="5"/><rect x="35" y="40" width="5" height="5"/>
+              <rect x="45" y="35" width="5" height="5"/><rect x="55" y="45" width="5" height="5"/>
+              <rect x="65" y="35" width="5" height="5"/><rect x="75" y="40" width="5" height="5"/>
+              <rect x="85" y="35" width="5" height="5"/><rect x="5" y="55" width="5" height="5"/>
+              <rect x="15" y="55" width="5" height="5"/><rect x="25" y="55" width="5" height="5"/>
+              <rect x="40" y="55" width="5" height="5"/><rect x="55" y="55" width="5" height="5"/>
+              <rect x="70" y="55" width="5" height="5"/><rect x="85" y="55" width="5" height="5"/>
+              <rect x="35" y="70" width="5" height="5"/><rect x="45" y="75" width="5" height="5"/>
+              <rect x="55" y="80" width="5" height="5"/><rect x="65" y="70" width="5" height="5"/>
+              <rect x="75" y="85" width="5" height="5"/><rect x="85" y="75" width="5" height="5"/>
+              <rect x="35" y="85" width="5" height="5"/><rect x="45" y="90" width="5" height="5"/>
+              <rect x="55" y="90" width="5" height="5"/>
+            </g>
+          </svg>
+        </div>
+        <div class="qr-hint">也可让参与者手动输入签到码：<span style="font-weight:600;color:#07C160;">20261130</span></div>
+      </div>
+    </div>
+
+    <!-- 签到规则 -->
+    <div class="card">
+      <div class="section-title">签到规则</div>
+      <ul class="rules-list">
+        <li>活动期间内（11:00 ~ 13:00）可签到</li>
+        <li>开启定位签到：需在活动地点 200m 范围内</li>
+        <li>开启校验登录：需登录平台账号后签到</li>
+        <li>开启签退：可在活动结束前签退，签到后 30 分钟内不可签退</li>
+      </ul>
+    </div>
+
+    <!-- 已签到名单（简） -->
+    <div class="card">
+      <div class="section-title">已签到人员（12 人）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:12px;color:#666;background:#f5f5f5;border-radius:12px;padding:3px 10px;">刘同学 **********88</div>
+        <div style="font-size:12px;color:#666;background:#f5f5f5;border-radius:12px;padding:3px 10px;">张三 255102030101</div>
+        <div style="font-size:12px;color:#666;background:#f5f5f5;border-radius:12px;padding:3px 10px;">李四 255102030102</div>
+        <div style="font-size:12px;color:#666;background:#f5f5f5;border-radius:12px;padding:3px 10px;">王五 255102030103</div>
+        <div style="font-size:12px;color:#666;background:#f5f5f5;border-radius:12px;padding:3px 10px;">...等 12 人</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <button class="btn-secondary" onclick="alert('导出签到名单')">导出名单</button>
+    <button class="btn-primary" onclick="window.location.href='checkin.html'">我要签到</button>
+  </div>
+</div>
+
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>岗位报名</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;padding:12px 12px 110px;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.jobbar{background:#f0fdf4;border-radius:8px;padding:11px 12px;font-size:12px;color:#07C160;line-height:1.6;margin-bottom:10px;}
+.jobbar b{font-size:13px;}
+.card{background:#fff;border-radius:8px;padding:15px;margin-bottom:10px;}
+.label{font-size:13px;color:#333;font-weight:600;margin-bottom:8px;display:block;}
+.label i{color:#fa5151;font-style:normal;margin-right:2px;}
+.input{width:100%;height:44px;background:#f5f5f5;border:1px solid transparent;border-radius:6px;padding:0 12px;font-size:14px;color:#333;font-family:inherit;outline:none;}
+.input:focus{border-color:#07C160;background:#fff;}
+.input.err{border-color:#fa5151;background:#fff5f5;}
+.item{margin-bottom:16px;}
+.item:last-child{margin-bottom:0;}
+.err-msg{font-size:11px;color:#fa5151;margin-top:5px;display:none;}
+.err-msg.show{display:block;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:7px 14px;border-radius:16px;font-size:12px;color:#666;background:#f5f5f5;border:.5px solid transparent;cursor:pointer;}
+.chip.on{color:#07C160;background:#f0fdf4;border-color:#07C160;font-weight:600;}
+textarea.input{height:96px;padding:10px 12px;line-height:1.6;resize:none;}
+.counter{text-align:right;font-size:11px;color:#bbb;margin-top:4px;}
+.check-row{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#555;line-height:1.6;}
+.check-row input{width:16px;height:16px;margin-top:2px;accent-color:#07C160;}
+.tip{font-size:11px;color:#999;line-height:1.8;padding:0 2px;}
+.footer{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 15px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.05);}
+.submit{width:100%;height:46px;border:0;border-radius:4px;background:#07C160;color:#fff;font-size:16px;font-weight:600;font-family:inherit;}
+.submit:disabled{background:#b7e4c9;}
+
+.success{padding:40px 24px;text-align:center;display:none;}
+.success.show{display:block;}
+.s-ic{width:64px;height:64px;border-radius:50%;background:#07C160;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;}
+.s-ic svg{width:34px;height:34px;}
+.s-t{font-size:18px;color:#333;font-weight:600;}
+.s-s{font-size:12px;color:#999;margin-top:8px;line-height:1.8;}
+.s-card{background:#fff;border-radius:8px;padding:5px 15px;margin-top:18px;text-align:left;}
+.s-row{display:flex;justify-content:space-between;font-size:13px;padding:10px 0;border-bottom:.5px solid #f5f5f5;color:#666;}
+.s-row:last-child{border-bottom:0;}
+.s-row b{color:#333;font-weight:500;}
+.s-btns{display:flex;gap:10px;margin-top:20px;}
+.s-btn{flex:1;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;border:0;font-family:inherit;}
+.s-btn.primary{background:#07C160;color:#fff;}
+.s-btn.plain{background:#fff;color:#07C160;border:1px solid #07C160;}
+
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.18s;z-index:50;max-width:72%;text-align:center;line-height:1.5;}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>10:20</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar"><a class="nav-back" href="workstudy-list.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a><div class="nav-title">岗位报名</div></div>
+  <div class="page-body" id="formView">
+    <div class="jobbar">报名岗位：<b id="jobTitle">图书馆图书整理助理</b><br/>提交后由招聘单位审核，结果在「我的报名」查看</div>
+    <div class="card">
+      <div class="item">
+        <label class="label"><i>*</i>姓名</label>
+        <input class="input" id="fName" placeholder="请输入真实姓名"/>
+        <div class="err-msg" id="eName">请输入姓名</div>
+      </div>
+      <div class="item">
+        <label class="label"><i>*</i>学号</label>
+        <input class="input" id="fSid" placeholder="请输入 8-12 位学号" inputmode="numeric"/>
+        <div class="err-msg" id="eSid">请输入正确的学号（8-12 位数字）</div>
+      </div>
+      <div class="item">
+        <label class="label"><i>*</i>手机号</label>
+        <input class="input" id="fPhone" placeholder="用于接收录用通知" inputmode="numeric"/>
+        <div class="err-msg" id="ePhone">请输入正确的手机号</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="item">
+        <label class="label"><i>*</i>可工作时间</label>
+        <div class="chips" id="slots"></div>
+        <div class="err-msg" id="eSlot">请至少选择一个可工作时间</div>
+      </div>
+      <div class="item">
+        <label class="label">自我介绍</label>
+        <textarea class="input" id="fIntro" maxlength="200" placeholder="简单介绍你的时间安排、相关经验等（选填）"></textarea>
+        <div class="counter"><span id="cIntro">0</span>/200</div>
+      </div>
+      <div class="item">
+        <label class="check-row"><input type="checkbox" id="fPoor"/><span>我是家庭经济困难学生，希望优先考虑（需学校困难生库匹配）</span></label>
+      </div>
+    </div>
+    <div class="tip">提交即表示同意学校勤工助学管理规定，信息仅用于岗位匹配与录用通知。岗位不收取任何费用。</div>
+  </div>
+  <div class="page-body success" id="successView">
+    <div class="s-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="s-t">报名成功</div>
+    <div class="s-s">招聘单位将在 3 个工作日内完成审核<br/>请留意消息通知</div>
+    <div class="s-card">
+      <div class="s-row"><span>报名岗位</span><b id="sJob">图书馆图书整理助理</b></div>
+      <div class="s-row"><span>报名时间</span><b id="sTime">--</b></div>
+      <div class="s-row"><span>当前状态</span><b style="color:#ff9800;">待审核</b></div>
+    </div>
+    <div class="s-btns">
+      <a class="s-btn plain" href="workstudy-list.html">看看其他岗位</a>
+      <a class="s-btn primary" href="workstudy-mine.html">我的报名</a>
+    </div>
+  </div>
+  <div class="footer" id="footer"><button class="submit" onclick="submitForm()">提交报名</button></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+function qs(k){return new URLSearchParams(location.search).get(k);}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},1600);}
+var id=qs('id')||'W1';
+var NAMES={W1:'图书馆图书整理助理',W2:'实验楼机房值守',W3:'初二数学一对一辅导',W4:'迎新季引导志愿者',W5:'奶茶店周末店员',W6:'校园新媒体运营助理'};
+document.getElementById('jobTitle').textContent=NAMES[id]||NAMES.W1;
+document.getElementById('sJob').textContent=NAMES[id]||NAMES.W1;
+
+var SLOTS=['工作日上午','工作日下午','工作日晚上','周末全天','寒暑假'];
+var picked=[];
+document.getElementById('slots').innerHTML=SLOTS.map(function(s,i){
+  return '<span class="chip" data-i="'+i+'" onclick="toggleSlot(this)">'+s+'</span>';
+}).join('');
+function toggleSlot(el){
+  var i=+el.getAttribute('data-i');
+  var p=picked.indexOf(i);
+  if(p>-1){picked.splice(p,1);el.classList.remove('on');}
+  else{picked.push(i);el.classList.add('on');}
+  document.getElementById('eSlot').classList.remove('show');
+}
+document.getElementById('fIntro').addEventListener('input',function(){
+  document.getElementById('cIntro').textContent=this.value.length;
+});
+['fName','fSid','fPhone'].forEach(function(k){
+  document.getElementById(k).addEventListener('input',function(){
+    this.classList.remove('err');
+    var em={fName:'eName',fSid:'eSid',fPhone:'ePhone'}[k];
+    document.getElementById(em).classList.remove('show');
+  });
+});
+
+function submitForm(){
+  var ok=true;
+  var name=document.getElementById('fName').value.trim();
+  var sid=document.getElementById('fSid').value.trim();
+  var phone=document.getElementById('fPhone').value.trim();
+
+  function fail(inputId,msgId){
+    ok=false;
+    document.getElementById(inputId).classList.add('err');
+    document.getElementById(msgId).classList.add('show');
+  }
+  if(!name) fail('fName','eName');
+  if(!/^\d{8,12}$/.test(sid)) fail('fSid','eSid');
+  if(!/^1\d{10}$/.test(phone)) fail('fPhone','ePhone');
+  if(!picked.length){ok=false;document.getElementById('eSlot').classList.add('show');}
+
+  if(!ok){
+    var fv=document.getElementById('formView');
+    fv.scrollTop=0;
+    toast('请完善带 * 的信息');
+    return;
+  }
+
+  var applied=JSON.parse(localStorage.getItem('workstudy_applied')||'[]');
+  if(applied.indexOf(id)<0){applied.push(id);localStorage.setItem('workstudy_applied',JSON.stringify(applied));}
+  var apps=JSON.parse(localStorage.getItem('workstudy_apps')||'[]');
+  var jobs=JSON.parse(localStorage.getItem('workstudy_job_names')||'{}');
+  jobs[id]=NAMES[id]||NAMES.W1;
+  localStorage.setItem('workstudy_job_names',JSON.stringify(jobs));
+  var now=new Date();
+  var t=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  apps.unshift({id:id,name:name,slots:picked.map(function(i){return SLOTS[i];}),time:t,status:'待审核'});
+  localStorage.setItem('workstudy_apps',JSON.stringify(apps));
+
+  document.getElementById('sTime').textContent=t;
+  document.getElementById('formView').style.display='none';
+  document.getElementById('footer').style.display='none';
+  document.getElementById('successView').classList.add('show');
+  document.getElementById('successView').scrollTop=0;
+  toast('报名成功，等待审核');
+}
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

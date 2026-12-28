@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>攻略行程</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.cats{background:#fff;padding:12px 0 12px 15px;overflow-x:auto;white-space:nowrap;-ms-overflow-style:none;scrollbar-width:none;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{display:inline-block;padding:6px 16px;margin-right:10px;border-radius:20px;font-size:14px;color:#666;background:#f5f5f5;cursor:pointer;}
+.cat.active{background:#07C160;color:#fff;}
+
+.list{padding:12px 15px;display:flex;flex-direction:column;gap:10px;}
+.card{display:flex;gap:12px;background:#fff;border-radius:8px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);text-decoration:none;color:inherit;}
+.thumb{width:100px;height:100px;border-radius:8px;background:#E8E8E8;color:#999;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;}
+.title{font-size:16px;font-weight:600;color:#333;line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.day-tag{display:inline-block;font-size:12px;color:#07C160;background:rgba(12,193,96,0.1);border-radius:4px;padding:2px 8px;margin-bottom:8px;align-self:flex-start;}
+.bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;}
+.price{font-size:18px;font-weight:700;color:#ff6b6b;}
+.price span{font-size:12px;color:#999;font-weight:400;}
+.merchant{font-size:12px;color:#999;}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+
+/* hide scrollbar keep scroll + lock outer size */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="home.html?tab=tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">攻略行程</div>
+  </div>
+  <div class="page-body">
+    <div class="cats" id="cats">
+      <span class="cat active" data-cat="全部" onclick="setCat(this)">全部</span>
+      <span class="cat" data-cat="跟团游" onclick="setCat(this)">跟团游</span>
+      <span class="cat" data-cat="定制游" onclick="setCat(this)">定制游</span>
+      <span class="cat" data-cat="当地向导" onclick="setCat(this)">当地向导</span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<link rel="stylesheet" href="assets/proto.css"/>
+<script src="assets/icons.js"></script>
+<script>
+var currentCat = '全部';
+var services = [
+  {id:'T1',title:'西湖七日研学营',category:'跟团游',tripDays:7,pricePerPerson:1280,merchantName:'校园文旅社',image:'assets/img/tour-city.jpg'},
+  {id:'T2',title:'苏州园林周末定制线',category:'定制游',tripDays:2,pricePerPerson:498,merchantName:'江南向导工作室',image:'assets/img/banner-activity.jpg'},
+  {id:'T3',title:'朱家角古镇半日向导',category:'当地向导',tripDays:1,pricePerPerson:88,merchantName:'阿明本地向导',image:'assets/img/banner-campus.jpg'},
+  {id:'T4',title:'余杭径山徒步跟团',category:'跟团游',tripDays:1,pricePerPerson:128,merchantName:'户外青年营',image:'assets/img/tour-mountain.jpg'},
+  {id:'T5',title:'外滩夜景摄影定制',category:'定制游',tripDays:1,pricePerPerson:168,merchantName:'光影旅拍',image:'assets/img/banner-service.jpg'},
+  {id:'T6',title:'西溪湿地骑行向导',category:'当地向导',tripDays:1,pricePerPerson:78,merchantName:'骑行小分队',image:'assets/img/market-bike.jpg'}
+];
+function setCat(el){
+  document.querySelectorAll('.cat').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  currentCat = el.getAttribute('data-cat');
+  render();
+}
+function render(){
+  var list = services.filter(function(s){ return currentCat==='全部' || s.category===currentCat; });
+  var html = '';
+  list.forEach(function(s){
+    html += '<a class="card" href="tour-detail.html?from=list&id='+s.id+'">'+
+      '<div class="thumb" style="padding:0;background:#eee;"><img src="'+s.image+'" alt="'+s.title+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;"/></div>'+
+      '<div class="info">'+
+        '<div class="title">'+s.title+'</div>'+
+        '<span class="day-tag">'+s.tripDays+'天 · '+s.category+'</span>'+
+        '<div class="bottom"><div class="price">¥'+s.pricePerPerson+' <span>/人</span></div><div class="merchant">'+s.merchantName+'</div></div>'+
+      '</div></a>';
+  });
+  if(!list.length) html = '<div class="proto-empty"><div class="empty-ic"></div><div class="empty-t">暂无相关旅游</div><div class="empty-s">换个分类看看，或去首页看看其他服务</div></div>';
+  document.getElementById('list').innerHTML = html;
+  var ic=document.querySelector('#list .empty-ic');if(ic) ic.innerHTML=PROTO_ICONS.empty;
+}
+render();
+</script>
+
+<script>
+/* sync zoom on resize; CSS already sets initial zoom to avoid flash */
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

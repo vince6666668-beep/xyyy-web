@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>活动大厅</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+
+.cats{background:#fff;padding:12px 0 12px 15px;overflow-x:auto;white-space:nowrap;border-bottom:0.5px solid #ededed;-ms-overflow-style:none;scrollbar-width:none;}
+.cats::-webkit-scrollbar{display:none;}
+.cat{display:inline-block;padding:6px 16px;margin-right:10px;border-radius:20px;font-size:14px;color:#666;background:#f5f5f5;cursor:pointer;}
+.cat.active{background:#07C160;color:#fff;}
+
+.list{padding:12px 15px 24px;display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,0.05);text-decoration:none;color:inherit;display:block;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.title{flex:1;min-width:0;font-size:16px;font-weight:600;color:#333;line-height:1.4;}
+.heat{flex-shrink:0;font-size:13px;font-weight:600;color:#fa5151;background:rgba(250,81,81,0.08);padding:3px 8px;border-radius:6px;}
+.heat.ended{color:#999;background:#f2f2f2;}
+.meta{font-size:13px;color:#666;line-height:1.7;}
+.meta b{color:#333;font-weight:500;}
+.tag-row{margin:8px 0 4px;}
+.day-tag{display:inline-block;font-size:12px;color:#07C160;background:rgba(7,193,96,0.1);border-radius:4px;padding:2px 8px;margin-right:6px;}
+.day-tag.muted{color:#999;background:#f2f2f2;}
+.footer-row{margin-top:8px;padding-top:8px;border-top:0.5px solid #e5e5e5;font-size:13px;color:#999;display:flex;justify-content:space-between;}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="home.html?tab=activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">活动大厅</div>
+    <a href="vote-ranking.html" style="position:absolute;right:12px;font-size:13px;color:#fff;text-decoration:none;">排行榜</a>
+  </div>
+  <div class="page-body">
+    <div class="cats" id="cats">
+      <span class="cat active" data-cat="全部" onclick="setCat(this)">全部</span>
+      <span class="cat" data-cat="进行中" onclick="setCat(this)">进行中</span>
+      <span class="cat" data-cat="已结束" onclick="setCat(this)">已结束</span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<script>
+var currentCat='全部';
+var activities=[
+  {id:'V1',title:'2026 校园十佳社团评选',org:'校团委',count:28,unit:'个社团',votes:'1.2万',deadline:'2026-12-28 23:59',status:'进行中'},
+  {id:'V2',title:'最美宿舍风采展 · 人气赛',org:'学生处',count:46,unit:'间宿舍',votes:'8600',deadline:'2026-12-25 22:00',status:'进行中'},
+  {id:'V3',title:'院级青年志愿者风采投票',org:'计算机学院',count:12,unit:'名选手',votes:'3200',deadline:'2026-12-22 20:00',status:'进行中'},
+  {id:'V4',title:'超级新生代言人海选',org:'校学生会',count:35,unit:'名选手',votes:'2.1万',deadline:'2026-11-30 23:59',status:'已结束'},
+  {id:'V5',title:'食堂窗口人气榜',org:'后勤集团',count:18,unit:'个窗口',votes:'1.5万',deadline:'2026-11-15 18:00',status:'已结束'}
+];
+function setCat(el){
+  document.querySelectorAll('.cat').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  currentCat=el.getAttribute('data-cat');
+  render();
+}
+function render(){
+  var list=activities.filter(function(a){return currentCat==='全部'||a.status===currentCat;});
+  var html='';
+  list.forEach(function(a){
+    var ended=a.status==='已结束';
+    html+='<a class="card" href="vote-detail.html?from=list&id='+a.id+'">'+
+      '<div class="card-top"><div class="title">'+a.title+'</div><div class="heat'+(ended?' ended':'')+'">'+(ended?'已结束':'火热 '+a.votes+'票')+'</div></div>'+
+      '<div class="tag-row"><span class="day-tag'+(ended?' muted':'')+'">'+a.status+'</span><span class="day-tag">'+a.count+a.unit+'</span></div>'+
+      '<div class="meta">'+
+        '<div><b>主办</b>　'+a.org+'</div>'+
+        '<div><b>截止</b>　'+a.deadline+'</div>'+
+      '</div>'+
+      '<div class="footer-row"><span>每人每天 3 票</span><span>'+(ended?'查看结果':'去投票 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px"><path d="M9 5l7 7-7 7"/></svg>')+'</span></div>'+
+    '</a>';
+  });
+  if(!list.length) html='<div class="empty">暂无活动</div>';
+  document.getElementById('list').innerHTML=html;
+}
+render();
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

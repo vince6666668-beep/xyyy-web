@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>组团大厅</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;margin:0;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{flex:1;text-align:center;font-size:17px;font-weight:600;}
+.nav-extra{font-size:13px;color:#fff;text-decoration:none;padding:4px 4px 4px 8px;white-space:nowrap;}
+.page-body{flex:1;overflow-y:auto;background:#f5f5f5;-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+.cats{background:#fff;padding:12px 0 12px 15px;overflow-x:auto;white-space:nowrap;border-bottom:0.5px solid #ededed;}
+.cat{display:inline-block;padding:6px 16px;margin-right:10px;border-radius:20px;font-size:14px;color:#666;background:#f5f5f5;cursor:pointer;}
+.cat.active{background:#07C160;color:#fff;}
+.list{padding:12px 15px 80px;display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,0.05);text-decoration:none;color:inherit;display:block;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.title{flex:1;font-size:16px;font-weight:600;color:#333;line-height:1.4;}
+.need{flex-shrink:0;font-size:13px;font-weight:600;color:#07C160;background:rgba(7,193,96,0.1);padding:3px 8px;border-radius:6px;}
+.need.full{color:#999;background:#f2f2f2;}
+.need.end{color:#fa5151;background:rgba(250,81,81,0.08);}
+.meta{font-size:13px;color:#666;line-height:1.7;}
+.meta b{color:#333;font-weight:500;}
+.tag-row{margin:8px 0 4px;}
+.day-tag{display:inline-block;font-size:12px;color:#07C160;background:rgba(7,193,96,0.1);border-radius:4px;padding:2px 8px;}
+.publisher{margin-top:8px;padding-top:8px;border-top:0.5px solid #e5e5e5;font-size:13px;color:#999;display:flex;justify-content:space-between;}
+.fab{position:absolute;right:20px;bottom:24px;height:44px;padding:0 18px;background:#07C160;color:#fff;border-radius:22px;font-size:14px;display:flex;align-items:center;text-decoration:none;box-shadow:0 4px 12px rgba(7,193,96,0.35);z-index:10;}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="home.html?tab=team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">组团大厅</div>
+    <a class="nav-extra" href="team-my.html?from=list">我的</a>
+  </div>
+  <div class="page-body">
+    <div class="cats" id="cats">
+      <span class="cat active" data-cat="全部" onclick="setCat(this)">全部</span>
+      <span class="cat" data-cat="竞赛" onclick="setCat(this)">竞赛</span>
+      <span class="cat" data-cat="体育" onclick="setCat(this)">体育</span>
+      <span class="cat" data-cat="开黑" onclick="setCat(this)">开黑</span>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+  <a class="fab" href="team-publish.html?from=list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:-2px;margin-right:2px"><path d="M12 5v14M5 12h14"/></svg>发布组团</a>
+</div>
+<script>
+var currentCat='全部';
+var teams=[
+  {id:'TM1',title:'挑战杯校赛 · 找产品/设计队友',category:'竞赛',time:'2026-12-21 14:00',place:'图书馆研讨室 A3',joined:3,total:5,leader:'周同学',status:'recruiting'},
+  {id:'TM2',title:'周五晚三人制篮球约战',category:'体育',time:'2026-12-20 19:30',place:'北区篮球场 2 号',joined:3,total:6,leader:'李同学',status:'recruiting'},
+  {id:'TM3',title:'王者峡谷五排 · 星耀局',category:'开黑',time:'2026-12-20 21:00',place:'线上开黑',joined:4,total:5,leader:'陈同学',status:'recruiting'},
+  {id:'TM4',title:'数学建模校内选拔组队',category:'竞赛',time:'2026-12-22 10:00',place:'数学院机房',joined:2,total:3,leader:'赵同学',status:'recruiting'},
+  {id:'TM5',title:'羽毛球混双练习赛',category:'体育',time:'2026-12-21 16:00',place:'体育馆羽球馆',joined:4,total:4,leader:'孙同学',status:'full'},
+  {id:'TM6',title:'永劫无间三排 · 休闲',category:'开黑',time:'2026-12-21 20:00',place:'线上开黑',joined:1,total:3,leader:'钱同学',status:'recruiting'},
+  {id:'TM7',title:'院辩论队友谊赛组队',category:'竞赛',time:'2026-11-10 19:00',place:'大学生活动中心',joined:4,total:4,leader:'吴同学',status:'ended'}
+];
+function setCat(el){
+  document.querySelectorAll('.cat').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');
+  currentCat=el.getAttribute('data-cat');
+  render();
+}
+function render(){
+  var list=teams.filter(function(t){return currentCat==='全部'||t.category===currentCat;});
+  var html='';
+  list.forEach(function(t){
+    var ended=t.status==='ended';
+    var full=t.status==='full'||(t.total-t.joined)<=0;
+    var needCls=ended?' end':(full?' full':'');
+    var needText=ended?'已结束':(full?'已满员':'缺 '+(t.total-t.joined)+' 人');
+    var st=ended?'已结束':(full?'已满员':'招募中');
+    html+='<a class="card" href="team-detail.html?from=list&id='+t.id+'">'+
+      '<div class="card-top"><div class="title">'+t.title+'</div><div class="need'+needCls+'">'+needText+'</div></div>'+
+      '<div class="tag-row"><span class="day-tag">'+t.joined+'/'+t.total+'人 · '+t.category+'</span></div>'+
+      '<div class="meta"><div><b>时间</b>　'+t.time+'</div><div><b>地点</b>　'+t.place+'</div></div>'+
+      '<div class="publisher"><span>队长 '+t.leader+'</span><span>'+st+'</span></div></a>';
+  });
+  if(!list.length) html='<div class="empty">暂无组团</div>';
+  document.getElementById('list').innerHTML=html;
+}
+render();
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var s=Math.min(1,(window.innerHeight-8)/932,(window.innerWidth-8)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+<script src="assets/nav.js?v=20261217b"></script></body>
+</html>

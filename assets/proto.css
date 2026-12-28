@@ -1,0 +1,8 @@
+/* 原型公共样式：空态、搜索页、轻提示等，统一规范，不改变既有页面颜色/排版 */
+.proto-empty{text-align:center;padding:56px 20px 30px;color:#999;}
+.proto-empty .empty-ic{width:64px;height:64px;margin:0 auto 14px;opacity:.55;}
+.proto-empty .empty-ic svg{width:100%;height:100%;}
+.proto-empty .empty-t{font-size:14px;color:#333;margin-bottom:4px;}
+.proto-empty .empty-s{font-size:12px;color:#bbb;line-height:1.6;}
+.proto-empty .empty-btn{margin-top:18px;display:inline-block;padding:8px 22px;border-radius:16px;background:#07C160;color:#fff;font-size:13px;text-decoration:none;border:0;font-family:inherit;cursor:pointer;}
+.proto-empty .empty-btn.plain{background:#fff;color:#07C160;border:1px solid #07C160;}

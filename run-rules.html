@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>规则说明</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;padding:0 12px;flex-shrink:0;position:relative;}
+.nav-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;text-decoration:none;}
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;}
+.page-body{flex:1;overflow-y:auto;padding:12px 12px 24px;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;}
+
+.hero{background:#07C160;color:#fff;border-radius:12px;padding:14px;margin-bottom:10px;}
+.hero-t{font-size:16px;font-weight:700;}
+.hero-s{font-size:12px;opacity:.9;margin-top:5px;line-height:1.7;}
+
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;}
+.sec{display:flex;gap:10px;padding:11px 0;border-bottom:.5px solid #f2f2f2;}
+.sec:first-child{padding-top:0;}
+.sec:last-child{border-bottom:none;padding-bottom:0;}
+.sec-ic{width:30px;height:30px;border-radius:8px;background:#f0fdf4;color:#07C160;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-ic svg{width:16px;height:16px;}
+.sec-main{flex:1;min-width:0;}
+.sec-t{font-size:14px;color:#333;font-weight:600;margin-bottom:4px;}
+.sec-c{font-size:12px;color:#666;line-height:1.8;}
+.sec-c b{color:#333;font-weight:600;}
+.sec-c .em{color:#07C160;font-weight:600;}
+
+.tier-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;}
+.tier-table th{background:#f7faf8;color:#666;font-weight:500;padding:7px 8px;text-align:left;}
+.tier-table td{padding:7px 8px;border-bottom:.5px solid #f2f2f2;color:#555;}
+.tier-table tr:last-child td{border-bottom:none;}
+.tier-table td:first-child{color:#07C160;font-weight:600;}
+
+.foot{text-align:center;font-size:11px;color:#bbb;line-height:1.8;padding:4px 10px 10px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <a class="nav-back" href="run-home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="nav-title">规则说明</div>
+  </div>
+  <div class="page-body">
+    <div class="hero">
+      <div class="hero-t">校园夜跑 · 活动规则</div>
+      <div class="hero-s">统计周期 12月8日 — 12月28日（共 21 天）<br/>以下规则参数均由后台配置，调整后无需更新小程序</div>
+    </div>
+
+    <div class="card">
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">跑步时段</div>
+          <div class="sec-c"><b>周一至周四 18:00–22:00</b> 为夜跑时段；其他时间可以自由跑，同样计入统计。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">两种运动模式</div>
+          <div class="sec-c"><b>集体跑</b>：按夜跑时段与操场围栏规则记录，<b>计入完成率</b>、排名与证书；<b>欢乐跑</b>：不限时段与区域，只记录里程与轨迹，<b>不计完成率</b>（里程仍计入榜单）。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">达标标准</div>
+          <div class="sec-c">单次跑步满 <b>2 圈（800m）</b> 为达标。中途结束会弹窗提示<b>本次是否达标</b>；未达标也可保存，但本次不计完成率。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">区域限制</div>
+          <div class="sec-c">集体跑区域限制<b>只在夜跑时段生效</b>：周一至周四 18:00–22:00 需在<b>操场 400m 跑道范围内</b>；欢乐跑不限定区域，在哪跑都记录。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h3"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">成绩怎么算</div>
+          <div class="sec-c">只统计 <b>「开始运动 → 结束运动」</b> 这一段的轨迹和步数，<span class="em">不读取微信日常步数</span>。从宿舍走到教室凑出来的步数不算。<b>完成率只用集体跑</b>的有效记录计算（已达标且按时完成）。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">奖励档位</div>
+          <div class="sec-c">排行榜支持<b>日榜 / 周榜 / 月榜 / 学期榜</b>，可按全校 / 学院 / 年级 / 班级查看；奖励按<b>参赛人数百分比</b>分档发奖，不设固定及格线：
+            <table class="tier-table">
+              <tr><th>档位</th><th>排名占比</th><th>称号</th></tr>
+              <tr><td>第 1 档</td><td>前 10%</td><td>运动之星</td></tr>
+              <tr><td>第 2 档</td><td>10% – 15%</td><td>坚持之星</td></tr>
+              <tr><td>第 3 档</td><td>15% – 30%</td><td>夜跑达人</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">防作弊说明</div>
+          <div class="sec-c">只做到「人必须到操场」：夜跑时段在操场范围内才开始计时记录，离开范围的时间不计入；不追求完全杜绝。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 11h6M9 15h6"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">证书与学分</div>
+          <div class="sec-c">每个周期结束后系统<b>自动生成对应证书</b>：学期总评证书为主证书（如「运动之星」「坚持之星」），周 / 月发荣誉证书，日榜发电子勋章；学生可保存学期证书后自行向学院申请学分（以学校通知为准）。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <span class="sec-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
+        <div class="sec-main">
+          <div class="sec-t">补卡与按时完成</div>
+          <div class="sec-c">统计周期内缺卡可申请补卡，每周期最多 1 次（以学校通知为准）；记录会标注「按时完成」或「补卡」。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">对成绩有疑问可在「我的 - 在线客服」反馈<br/>校园夜跑 · 原型演示数据</div>
+  </div>
+</div>
+<script src="assets/nav.js?v=20261217b"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>我的</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#f5f5f5;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-title{font-size:17px;font-weight:600;color:#fff;}
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;background:#f5f5f5;-webkit-overflow-scrolling:touch;}
+.tabbar{height:50px;background:#ffffff;border-top:1px solid #E5E5E5;display:flex;flex-shrink:0;box-shadow:0 -1px 6px rgba(0,0,0,0.08);}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#999999;font-size:11px;gap:3px;}
+.tabbar a.active{color:#07C160;}
+.tabbar .ico{display:flex;align-items:center;justify-content:center;height:22px;}
+.tabbar .ico svg{width:22px;height:22px;display:block;}
+
+/* 按手机框 430px / 设计稿 750rpx = 0.5733 等比例换算 */
+.profile-container{width:100%;margin:0 auto;padding:11px;box-sizing:border-box;padding-bottom:calc(50px + 11px);}
+
+/* user-card: padding 30rpx；圆角 16rpx；间距 20rpx */
+.user-card{width:100%;background:#fff;border-radius:9px;margin:0 auto 11px;padding:17px;box-shadow:0 1px 5px rgba(0,0,0,0.05);}
+.user-info{display:flex;align-items:center;justify-content:space-between;padding:11px 0;}
+.avatar-wrapper{position:relative;margin-right:14px;flex-shrink:0;}
+/* avatar: 160rpx × 160rpx，字号 48rpx */
+.avatar{width:92px;height:92px;border-radius:50%;background:#5B7C99;color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 1px 5px rgba(91,124,153,0.3);overflow:hidden;}
+.user-detail{flex:1;min-width:0;padding-left:11px;}
+.nickname{font-size:21px;color:#333;font-weight:600;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.student-id{font-size:17px;color:#333;}
+.credit-area{flex-shrink:0;margin-left:14px;margin-right:11px;}
+.credit-block{display:flex;flex-direction:column;align-items:center;cursor:pointer;}
+/* credit-value: 64rpx */
+.credit-value{font-size:37px;font-weight:700;color:#1a1a1a;line-height:1.1;}
+.credit-label-row{display:flex;align-items:center;margin-top:2px;padding:1px 0;}
+.credit-label{font-size:14px;color:#999;}
+.credit-help-mark{width:14px;height:14px;border:0.5px solid #999;border-radius:50%;color:#999;font-size:10px;display:flex;align-items:center;justify-content:center;margin-left:3px;line-height:1;}
+
+/* menu-section */
+.menu-section{width:100%;background:#fff;border-radius:9px;margin:0 auto 11px;padding:0;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,0.05);}
+.menu-item{display:flex;align-items:center;padding:17px;border-bottom:0.5px solid #f0f0f0;text-decoration:none;color:inherit;cursor:pointer;position:relative;background:#fff;border-left:none;border-right:none;border-top:none;width:100%;font:inherit;text-align:left;}
+.menu-item:last-child{border-bottom:none;}
+/* menu-icon-img: 48rpx，间距 30rpx；menu-title: 28rpx */
+.menu-icon{width:27px;height:27px;margin-right:17px;flex-shrink:0;color:#07C160;display:flex;align-items:center;justify-content:center;}
+.menu-icon svg{width:27px;height:27px;stroke:#07C160;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.menu-title{flex:1;font-size:16px;color:#333;}
+.menu-arrow{font-size:16px;color:#999;}
+.logout-item{margin-top:0;}
+.logout-item .menu-title{color:#333;}
+
+/* 信用分规则弹窗 */
+.credit-rules-mask{position:absolute;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:0 24px;background:rgba(0,0,0,0.45);}
+.credit-rules-mask.show{display:flex;}
+.credit-rules-dialog{width:100%;max-height:70%;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;}
+.credit-rules-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:0.5px solid #f0f0f0;}
+.credit-rules-title{font-size:16px;font-weight:600;color:#333;}
+.credit-rules-close{font-size:22px;color:#999;cursor:pointer;line-height:1;}
+.credit-rules-body{padding:12px 16px 16px;overflow-y:auto;}
+.credit-rule-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;}
+.credit-rule-dot{width:6px;height:6px;border-radius:50%;background:#07C160;margin-top:6px;flex-shrink:0;}
+.credit-rule-text{font-size:13px;color:#666;line-height:1.6;}
+
+/* hide scrollbar keep scroll + lock outer size */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar"><div class="nav-title">我的</div></div>
+  <div class="page-body">
+    <div class="profile-container">
+      <!-- 用户信息卡片 -->
+      <div class="user-card">
+        <div class="user-info">
+          <div class="avatar-wrapper" onclick="location.href='profile-edit.html'">
+            <div class="avatar">刘</div>
+          </div>
+          <div class="user-detail">
+            <div class="nickname">刘同学</div>
+            <div class="student-id">**********88</div>
+          </div>
+          <div class="credit-area">
+            <div class="credit-block" onclick="location.href='credit-records.html'">
+              <span class="credit-value">88</span>
+              <div class="credit-label-row" onclick="event.stopPropagation();showCreditRules()">
+                <span class="credit-label">信用分</span>
+                <span class="credit-help-mark">?</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 功能菜单：与 profile.js menuList 一致 -->
+      <div class="menu-section">
+        <a class="menu-item" href="authentication.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </span>
+          <span class="menu-title">号码报备</span>
+          <span class="menu-status verified" style="color:#07C160;font-size:12px;">已认证</span>
+          <span class="menu-arrow" style="margin-left:auto;"></span>
+        </a>
+        <a class="menu-item" href="checkin-list.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span class="menu-title">签到管理</span>
+          <span class="menu-arrow" style="margin-left:auto;"></span>
+        </a>
+        <a class="menu-item" href="punch-list.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg>
+          </span>
+          <span class="menu-title">打卡活动</span>
+          <span class="menu-arrow" style="margin-left:auto;"></span>
+        </a>
+        <a class="menu-item" href="workstudy-list.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2.5 12h19"/></svg>
+          </span>
+          <span class="menu-title">勤工俭学</span>
+          <span class="menu-arrow" style="margin-left:auto;"></span>
+        </a>
+        <a class="menu-item" href="setting.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+          </span>
+          <span class="menu-title">账户设置</span>
+        </a>
+        <a class="menu-item" href="setting-feedback.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v4M12 16h.01"/></svg>
+          </span>
+          <span class="menu-title">问题反馈</span>
+        </a>
+        <button class="menu-item" type="button" onclick="alert('在线客服')">
+          <span class="menu-icon" aria-hidden="true">
+            <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 16v2a2 2 0 0 1-2 2h-1"/><path d="M3 16v2a2 2 0 0 0 2 2h1"/><rect x="1" y="11" width="4" height="7" rx="1"/><rect x="19" y="11" width="4" height="7" rx="1"/></svg>
+          </span>
+          <span class="menu-title">在线客服</span>
+        </button>
+        <a class="menu-item" href="announcement-center.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.2-2.8"/></svg>
+          </span>
+          <span class="menu-title">公告中心</span>
+        </a>
+        <a class="menu-item logout-item" href="login.html">
+          <span class="menu-icon" aria-hidden="true">
+            <svg fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span class="menu-title">退出登录</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <a href="home.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span><span>首页</span></a>
+    <a href="orders.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>订单</span></a>
+    <a href="course.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg></span><span>课表</span></a>
+    <a href="message.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5c0-1.4 1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5v7c0 1.4-1.1 2.5-2.5 2.5H10l-4 3v-3H6.5C5.1 16 4 14.9 4 13.5v-7z"/></svg></span><span>消息</span></a>
+    <a class="active" href="profile.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.8 18.2c1.2-2 3-3.2 5.2-3.2s4 1.2 5.2 3.2"/></svg></span><span>我的</span></a>
+  </div>
+
+  <div class="credit-rules-mask" id="creditMask" onclick="closeCreditRules()">
+    <div class="credit-rules-dialog" onclick="event.stopPropagation()">
+      <div class="credit-rules-header">
+        <span class="credit-rules-title">信用分规则</span>
+        <span class="credit-rules-close" onclick="closeCreditRules()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      </div>
+      <div class="credit-rules-body">
+        <div class="credit-rule-item"><span class="credit-rule-dot"></span><span class="credit-rule-text">订单超过宽限期（2小时）未完成：扣除 3 分</span></div>
+        <div class="credit-rule-item"><span class="credit-rule-dot"></span><span class="credit-rule-text">截止时间前取消订单：扣除 7 分</span></div>
+        <div class="credit-rule-item"><span class="credit-rule-dot"></span><span class="credit-rule-text">截止时间后取消订单：扣除 10 分</span></div>
+        <div class="credit-rule-item"><span class="credit-rule-dot"></span><span class="credit-rule-text">发布者按时完成订单：奖励 2 分</span></div>
+        <div class="credit-rule-item"><span class="credit-rule-dot"></span><span class="credit-rule-text">接单者按时完成订单：奖励 1 分</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function showCreditRules(){document.getElementById('creditMask').classList.add('show');}
+function closeCreditRules(){document.getElementById('creditMask').classList.remove('show');}
+</script>
+
+<script>
+/* sync zoom on resize; CSS already sets initial zoom to avoid flash */
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0) || !isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+
+<div id="protoToast" style="display:none;position:fixed;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;line-height:1.6;padding:12px 18px;border-radius:8px;text-align:center;z-index:99999;pointer-events:none;box-sizing:border-box;"></div>
+<script>
+(function(){
+  var t=document.getElementById('protoToast'),timer;
+  window.alert=function(msg){
+    var p=document.querySelector('.phone'),r=p?p.getBoundingClientRect():null,s=r?r.width/430:1;
+    t.textContent=msg;t.style.fontSize=(13*s)+'px';t.style.maxWidth=((r?r.width:430)*0.72)+'px';
+    t.style.left=(r?r.left+r.width/2:window.innerWidth/2)+'px';t.style.top=(r?r.top+r.height/2:window.innerHeight/2)+'px';
+    t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none';},1600);
+  };
+})();
+</script>
+</body>
+</html>

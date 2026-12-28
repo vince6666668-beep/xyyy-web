@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>消息</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;min-height:100vh;max-height:100vh;margin:0;padding:0;box-sizing:border-box;overflow:hidden;}
+.phone{width:430px;height:932px;flex-shrink:0;zoom:min(1,calc((100vh - 8px)/932),calc((100vw - 8px)/430));border:1px solid #E5E5E5;border-radius:8px;overflow:hidden;background:#ededed;display:flex;flex-direction:column;position:relative;}
+.status-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 6px;font-size:12px;flex-shrink:0;}
+.nav-bar{height:44px;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;}
+.nav-title{font-size:17px;font-weight:600;color:#fff;}
+/* 微信小程序右上角胶囊（对照截图） */
+.mp-capsule{position:absolute;right:10px;top:50%;transform:translateY(-50%);height:28px;padding:0 10px;border-radius:14px;background:rgba(0,0,0,0.15);border:1px solid rgba(255,255,255,0.35);display:flex;align-items:center;gap:8px;}
+.mp-capsule .dot{width:16px;height:3px;display:flex;justify-content:space-between;align-items:center;}
+.mp-capsule .dot i{width:3px;height:3px;border-radius:50%;background:#fff;display:block;}
+.mp-capsule .sep{width:1px;height:14px;background:rgba(255,255,255,0.45);}
+.mp-capsule .ring{width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;box-sizing:border-box;position:relative;}
+.mp-capsule .ring::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:1.5px solid #fff;border-radius:50%;box-sizing:border-box;}
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;background:#ededed;min-height:0;}
+.tabbar{height:50px;background:#ffffff;border-top:1px solid #E5E5E5;display:flex;flex-shrink:0;box-shadow:0 -1px 6px rgba(0,0,0,0.08);}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#999999;font-size:11px;gap:3px;position:relative;}
+.tabbar a.active{color:#07C160;}
+.tabbar .ico{font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;}
+.tabbar .ico svg{width:22px;height:22px;display:block;}
+.tabbar .tab-badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#fa5151;color:#fff;font-size:10px;line-height:16px;text-align:center;box-sizing:border-box;}
+
+/* message.wxss .conversation-list — 通栏白底微信式列表（rpx×0.5） */
+.conversation-list{background:#fff;}
+.conversation-item{position:relative;display:flex;align-items:center;padding:12px;background:#fff;text-decoration:none;color:inherit;cursor:pointer;}
+.conversation-item::after{content:"";position:absolute;left:72px;right:0;bottom:0;height:0.5px;background:#ededed;}
+.conversation-item:last-child::after{display:none;}
+
+.avatar-wrap{position:relative;width:48px;height:48px;flex-shrink:0;margin-right:12px;}
+.avatar{width:48px;height:48px;border-radius:6px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.avatar-fallback{background:#07C160;color:#fff;font-size:18px;font-weight:500;}
+.avatar-official{background:#f5f5f5;}
+/* 对照截图：浅绿圆底 + 白色闪电/Y 标 */
+.avatar-official-logo{width:34px;height:34px;border-radius:50%;background:#07C160;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px rgba(7,193,96,0.25);}
+.avatar-official-logo svg{width:18px;height:18px;display:block;}
+
+.unread-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#fa5151;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:1px solid #fff;z-index:2;line-height:1;}
+
+.conversation-main{flex:1;min-width:0;}
+/* 截图排版：第一行 昵称+标签 … 时间；第二行 摘要 */
+.conversation-top{display:flex;align-items:center;gap:6px;min-width:0;}
+.counterpart-name{flex:0 1 auto;max-width:100%;font-size:16px;font-weight:400;color:#191919;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.conversation-tags{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.message-time{margin-left:auto;font-size:12px;color:#b2b2b2;flex-shrink:0;}
+
+/* 类型签 / 状态签：message.wxss + chat-labels 配色 */
+.biz-flag,.order-status{font-size:10px;padding:1px 5px;border-radius:3px;flex-shrink:0;line-height:1.5;}
+.biz-flag.type-item{background:#fff3e0;color:#e67e22;}
+.biz-flag.type-pickup{background:#e8f0ff;color:#0052d9;}
+.biz-flag.type-meal{background:#fff8e1;color:#b8860b;}
+.biz-flag.type-other{background:#f0f0f0;color:#666;}
+.biz-flag.type-official{background:#e8f7ee;color:#07C160;}
+.order-status.state-active{background:#e8f0ff;color:#0052d9;}
+.order-status.state-success{background:#e8f7f0;color:#2ba471;}
+.order-status.state-danger{background:#fdecea;color:#d54941;}
+.order-status.state-muted{background:#f2f2f2;color:#999;}
+
+.conversation-bottom{display:flex;align-items:center;margin-top:3px;min-width:0;}
+.last-message{flex:1;min-width:0;font-size:13.5px;color:#999;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+
+/* hide scrollbar */
+.page-body{-ms-overflow-style:none;scrollbar-width:none;}
+.page-body::-webkit-scrollbar{display:none;width:0;height:0;}
+.phone{-ms-overflow-style:none;scrollbar-width:none;}
+.phone::-webkit-scrollbar{display:none;width:0;height:0;}
+html,body{-ms-overflow-style:none;scrollbar-width:none;}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span style="display:flex;align-items:center;gap:4px;"><svg width="17" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.7"/><rect x="4.6" y="5" width="3" height="6" rx="0.7"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="0.7"/><rect x="13.8" y="0" width="3" height="11" rx="0.7"/></svg><svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0"/><path d="M3.9 6.9a5.9 5.9 0 0 1 8.2 0"/><circle cx="8" cy="9.9" r="0.9" fill="#fff" stroke="none"/></svg><svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" width="23" height="11" viewBox="0 0 24 12" fill="none"><rect x="0.6" y="0.6" width="19.2" height="10.8" rx="2.8" stroke="#fff" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="1.7" fill="#fff"/><path d="M21.6 4.3v3.4a2 2 0 0 0 0-3.4z" fill="#fff" fill-opacity="0.6"/></svg></span></div>
+  <div class="nav-bar">
+    <div class="nav-title">消息</div>
+    <div class="mp-capsule" aria-hidden="true">
+      <span class="dot"><i></i><i></i><i></i></span>
+      <span class="sep"></span>
+      <span class="ring"></span>
+    </div>
+  </div>
+  <div class="page-body">
+    <!-- 会话列表：对照截图 + message.wxml 双标签（类型签+状态签），时间在第二行右下角 -->
+    <div class="conversation-list">
+      <!-- 官方公告 -->
+      <a class="conversation-item" href="official-chat.html">
+        <div class="avatar-wrap">
+          <div class="avatar avatar-official">
+            <div class="avatar-official-logo" aria-hidden="true">
+              <svg stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" viewBox="0 0 24 24" fill="none"><path d="M13 2L6 13h5l-1 9 8-12h-5l0-8z" fill="#fff"/></svg>
+            </div>
+          </div>
+          <div class="unread-badge">2</div>
+        </div>
+        <div class="conversation-main">
+          <div class="conversation-top">
+            <span class="counterpart-name">官方公告</span>
+            <div class="conversation-tags">
+              <span class="biz-flag type-official">官方</span>
+            </div>
+            <span class="message-time">15:03</span>
+          </div>
+          <div class="conversation-bottom">
+            <span class="last-message">功能更新 · 10 月 29 日</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 刘同学 · 二手 · 进行中 -->
+      <a class="conversation-item" href="chat.html">
+        <div class="avatar-wrap">
+          <div class="avatar avatar-fallback">刘</div>
+        </div>
+        <div class="conversation-main">
+          <div class="conversation-top">
+            <span class="counterpart-name">刘同学</span>
+            <div class="conversation-tags">
+              <span class="biz-flag type-item">二手</span>
+              <span class="order-status state-active">进行中</span>
+            </div>
+            <span class="message-time">21:10</span>
+          </div>
+          <div class="conversation-bottom">
+            <span class="last-message">会话已开启，你们可以开始沟通了</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 何同学 · 二手 · 进行中 -->
+      <a class="conversation-item" href="chat.html">
+        <div class="avatar-wrap">
+          <div class="avatar avatar-fallback">何</div>
+        </div>
+        <div class="conversation-main">
+          <div class="conversation-top">
+            <span class="counterpart-name">何同学</span>
+            <div class="conversation-tags">
+              <span class="biz-flag type-item">二手</span>
+              <span class="order-status state-active">进行中</span>
+            </div>
+            <span class="message-time">21:03</span>
+          </div>
+          <div class="conversation-bottom">
+            <span class="last-message">你这话说的</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <a href="home.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span><span>首页</span></a>
+    <a href="orders.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span>订单</span></a>
+    <a href="course.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg></span><span>课表</span></a>
+    <a class="active" href="message.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5c0-1.4 1.1-2.5 2.5-2.5h11c1.4 0 2.5 1.1 2.5 2.5v7c0 1.4-1.1 2.5-2.5 2.5H10l-4 3v-3H6.5C5.1 16 4 14.9 4 13.5v-7z"/></svg></span><span class="tab-badge">2</span><span>消息</span></a>
+    <a href="profile.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.8 18.2c1.2-2 3-3.2 5.2-3.2s4 1.2 5.2 3.2"/></svg></span><span>我的</span></a>
+  </div>
+</div>
+<script>
+(function(){
+  function fitPhone(){
+    var phone=document.querySelector('.phone');
+    if(!phone) return;
+    var pad=8;
+    var s=Math.min(1,(window.innerHeight-pad)/932,(window.innerWidth-pad)/430);
+    if(!(s>0)||!isFinite(s)) s=1;
+    phone.style.zoom=String(s);
+  }
+  fitPhone();
+  window.addEventListener('resize',fitPhone);
+  window.addEventListener('pageshow',fitPhone);
+})();
+</script>
+</body>
+</html>
